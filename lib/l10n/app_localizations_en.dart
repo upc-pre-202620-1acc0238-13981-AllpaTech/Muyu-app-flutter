@@ -269,6 +269,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publishTitle => 'Publish';
 
   @override
+  String get publishEditPlot => 'Edit plot';
+
+  @override
+  String get publishSaveChanges => 'Save changes';
+
+  @override
   String publishStep(int current, int total) {
     return 'STEP $current OF $total';
   }
@@ -286,19 +292,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publishPlotName => 'Plot name';
 
   @override
+  String get publishPlotNameHint => 'e.g. Esperanza Plot';
+
+  @override
   String get publishCrop => 'Crop type';
 
   @override
-  String get publishArea => 'Area (hectares)';
+  String get publishCropHint => 'e.g. Huayro potato';
+
+  @override
+  String get publishArea => 'Area';
+
+  @override
+  String get publishAreaHint => '3.5 ha';
 
   @override
   String get publishHarvest => 'Estimated harvest';
 
   @override
-  String get publishHarvestHint => 'Select a date';
+  String get publishHarvestHint => '15 Feb 2027';
+
+  @override
+  String get publishCover => 'Cover photo';
+
+  @override
+  String get publishAddPhoto => 'Add photo';
+
+  @override
+  String get publishCoverImage => 'Plot cover photo';
 
   @override
   String get publishNextLocation => 'Next: location';
+
+  @override
+  String get publishUseLocation => 'Use my current location';
+
+  @override
+  String get publishLocating => 'Getting your location…';
+
+  @override
+  String get publishMap => 'Plot map';
 
   @override
   String get publishRegion => 'Region';
@@ -313,10 +346,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publishAddress => 'Address or landmark';
 
   @override
+  String get publishAddressHint => 'e.g. Near the main road';
+
+  @override
   String get publishNextFinancing => 'Next: financing';
 
   @override
-  String get publishTotal => 'Total financing amount (S/)';
+  String get publishTotal => 'Total financing amount';
 
   @override
   String get publishCycle => 'Cycle duration';
@@ -327,7 +363,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get publishMilestones => 'Payment milestones: 4';
+  String get publishMilestones => 'Payment milestones';
 
   @override
   String get publishPlan => 'Disbursement plan';
@@ -355,7 +391,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publishConfirm => 'Publish plot';
 
   @override
+  String get publishConfirmShort => 'Confirm';
+
+  @override
   String get publishSuccess => 'Your plot is published!';
+
+  @override
+  String publishSuccessBody(String name) {
+    return '$name is now visible in the catalog.';
+  }
+
+  @override
+  String get publishResultTitle => 'Publication';
+
+  @override
+  String publishFarmerRole(String name) {
+    return 'FARMER · $name';
+  }
+
+  @override
+  String publishBeforeFunding(String date) {
+    return '$date · Before financing';
+  }
+
+  @override
+  String publishByFarmer(String name) {
+    return 'Published by $name';
+  }
+
+  @override
+  String get publishFinancingLabel => 'Financing';
+
+  @override
+  String get publishPlanLabel => 'Plan';
+
+  @override
+  String publishHitos(String count) {
+    return '$count milestones';
+  }
+
+  @override
+  String get publishPublishedLabel => 'Published';
+
+  @override
+  String get publishGpsValid => 'Valid GPS · Inside the plot';
+
+  @override
+  String publishGpsDetail(String coords, int meters) {
+    return '$coords · Accuracy: $meters m';
+  }
+
+  @override
+  String get publishAvailableUnfunded => 'Available, not yet financed';
+
+  @override
+  String get publishAvailableUnfundedBody =>
+      'There is no Escrow deposit or released installments. You can receive visit requests.';
+
+  @override
+  String get publishViewPlot => 'View plot';
+
+  @override
+  String get publishGoHome => 'Go to home';
 
   @override
   String get publishRequired => 'Complete this field.';
@@ -1550,4 +1647,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loginForgotPassword => 'Forgot your password?';
+
+  @override
+  String get evidenceSelectTitle => 'Select milestone';
+
+  @override
+  String get evidenceRecordTitle => 'Record evidence';
+
+  @override
+  String evidenceSeason(String year) {
+    return '$year Season';
+  }
+
+  @override
+  String get evidenceAddPhoto => 'Add a photo';
+
+  @override
+  String get evidencePhotoTypesMax => 'JPG / PNG   max. 10 MB';
+
+  @override
+  String get evidenceTakePhoto => 'Take photo';
+
+  @override
+  String get evidenceOpenGallery => 'Open gallery';
+
+  @override
+  String get evidencePhotoGps => 'The photo will save the date, time and GPS location.';
+
+  @override
+  String get evidenceInputUsed => 'Input used';
+
+  @override
+  String get evidenceInputPlaceholder => 'Input';
+
+  @override
+  String get evidenceAmountApplied => 'Amount applied';
+
+  @override
+  String get evidenceAmountHint => '200 kg/ha';
+
+  @override
+  String get evidenceNotes => 'Additional notes (optional)';
+
+  @override
+  String get evidenceNotesHint => 'e.g. Fertilizer was applied...';
+
+  @override
+  String get evidenceContinue => 'Continue';
+
+  @override
+  String get evidenceLocationOk => 'Location within the plot';
+
+  @override
+  String evidenceLocationOkBody(int meters) {
+    return 'GPS verified · accuracy of $meters m';
+  }
+
+  @override
+  String get evidenceLocationWrong => 'The location does not match this plot';
+
+  @override
+  String get evidenceLocationWrongBody =>
+      'You must be within 100 m of the plot GPS to submit while online.';
+
+  @override
+  String get evidenceRecheck => 'Re-check location';
+
+  @override
+  String get evidenceRecheckLoading => 'Checking location…';
+
+  @override
+  String get evidenceLocationLoadingBody =>
+      'Getting GPS from your photo. Keep the app open a moment.';
+
+  @override
+  String get evidenceLocationRecorded => 'Location recorded';
+
+  @override
+  String get evidenceOfflineBanner =>
+      'Your evidence was saved on this phone and will be sent automatically when you reconnect.';
+
+  @override
+  String get syncConnectedChip => 'Connected';
+
+  @override
+  String get plotRecordEvidence => 'Record evidence';
+
+  @override
+  String get plotRequestExtension => 'Request milestone extension';
+
+  @override
+  String plotMilestonesAmount(String amount) {
+    return 'CYCLE MILESTONES · $amount';
+  }
+
+  @override
+  String plotEvidenceNotRecorded(String amount) {
+    return 'Evidence not yet recorded · $amount';
+  }
+
+  @override
+  String plotMilestoneUpcoming(String date, String amount) {
+    return '$date (estimated) · $amount';
+  }
+
+  @override
+  String plotMilestoneDetail(String date, String amount) {
+    return '$date · $amount';
+  }
+
+  @override
+  String get plotStatusUpcoming => 'Upcoming';
+
+  @override
+  String get plotStatusPendingMilestone => 'Pending';
+
+  @override
+  String get plotStatusSubmitted => 'Submitted';
+
+  @override
+  String get plotApproved => 'Approved';
+
+  @override
+  String get plotNeedsCorrection => 'Needs correction';
+
+  @override
+  String get extensionTitle => 'Request an extension';
+
+  @override
+  String extensionCurrent(String date) {
+    return 'Current deadline: $date';
+  }
+
+  @override
+  String get extensionNewDate => 'Proposed new date';
+
+  @override
+  String get extensionReason => 'Reason for delay *';
+
+  @override
+  String get extensionReasonHint => 'e.g. Rain prevented a safe fertilizer application';
+
+  @override
+  String get extensionSend => 'Send request';
 }

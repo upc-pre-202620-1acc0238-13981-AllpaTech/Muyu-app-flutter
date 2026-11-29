@@ -4,7 +4,53 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/muyu_colors.dart';
 import '../../../core/theme/muyu_theme.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../plot_approval/domain/farmer_plot.dart';
 import '../../plot_approval/domain/plot_activity.dart';
+import '../../plot_approval/domain/plot_finance.dart';
+
+/// Kotlin milestone art: list uses `milestone_*.png`, the record form uses `payment0X.png`.
+class MilestoneArtwork extends StatelessWidget {
+  const MilestoneArtwork({
+    super.key,
+    required this.milestoneKey,
+    this.size = 44,
+    this.catalog = false,
+  });
+
+  final String milestoneKey;
+  final double size;
+  final bool catalog;
+
+  static String assetFor(String key, {required bool catalog}) {
+    final normalized = key.toLowerCase();
+    if (catalog) {
+      return switch (normalized) {
+        'irrigation' => 'assets/images/payment02.png',
+        'fertilization' => 'assets/images/payment01.png',
+        'harvest' => 'assets/images/payment03.png',
+        _ => 'assets/images/payment04.png',
+      };
+    }
+    return switch (normalized) {
+      'irrigation' => 'assets/images/milestone_irrigation.png',
+      'fertilization' => 'assets/images/milestone_fertilization.png',
+      'harvest' => 'assets/images/milestone_harvest.png',
+      _ => 'assets/images/milestone_planting.png',
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(
+      assetFor(milestoneKey, catalog: catalog),
+      width: size,
+      height: size,
+      filterQuality: FilterQuality.high,
+      errorBuilder: (_, _, _) => Icon(Icons.image_outlined, size: size, color: const Color(0xFF777777)),
+    );
+  }
+}
 
 /// Shows an evidence photo stored as a `data:` URL (Kotlin and Flutter) or a
 /// web address, with a neutral placeholder when there is none.
@@ -170,6 +216,126 @@ class MilestonePlanCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Kotlin `CycleMilestonesCard` on a funded plot: amounts and status, no per-row buttons.
+class CycleMilestonesCard extends StatelessWidget {
+  const CycleMilestonesCard({super.key, required this.plot});
+
+  final FarmerPlot plot;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final states = plot.milestoneStates.isEmpty ? MilestoneState.seed() : plot.milestoneStates;
+    final amounts = PlotFinance.disbursement(PlotFinance.parseAmount(plot.amount));
+    final currentKey = plot.currentMilestone?.key;
+    final currentIndex = MilestoneState.planKeys.indexOf(currentKey ?? '').clamp(0, 3);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: MuyuColors.forest),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.plotMilestonesAmount(PlotFinance.formatAmount(PlotFinance.parseAmount(plot.amount))),
+            style: const TextStyle(
+              fontFamily: MuyuFonts.urbanist,
+              fontWeight: FontWeight.w800,
+              fontSize: 14,
+              color: Color(0x99000000),
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < MilestoneState.planKeys.length; i++) ...[
+            if (i > 0) ...[
+              const SizedBox(height: 10),
+              const Divider(height: 1, color: Color(0x14000000)),
+              const SizedBox(height: 10),
+            ],
+            _CycleMilestoneLine(
+              index: i,
+              currentIndex: currentIndex,
+              state: states.where((item) => item.key == MilestoneState.planKeys[i]).firstOrNull ??
+                  MilestoneState(key: MilestoneState.planKeys[i], status: MilestoneState.statusPending),
+              amount: PlotFinance.formatAmount(amounts[i]),
+              harvestDate: plot.harvestDate,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CycleMilestoneLine extends StatelessWidget {
+  const _CycleMilestoneLine({
+    required this.index,
+    required this.currentIndex,
+    required this.state,
+    required this.amount,
+    required this.harvestDate,
+  });
+
+  final int index;
+  final int currentIndex;
+  final MilestoneState state;
+  final String amount;
+  final String harvestDate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final es = Localizations.localeOf(context).languageCode == 'es';
+    final title = MilestoneState.title(state.key, es: es);
+    final status = () {
+      if (state.isApproved) return l10n.plotApproved;
+      if (state.isSubmitted) return l10n.plotStatusSubmitted;
+      if (state.needsCorrection) return l10n.plotNeedsCorrection;
+      if (index > currentIndex) return l10n.plotStatusUpcoming;
+      return l10n.plotStatusPendingMilestone;
+    }();
+    final detail = () {
+      if (state.isApproved || state.isSubmitted || state.isQueued) {
+        return l10n.plotMilestoneDetail(state.isSubmitted ? l10n.plotStatusSubmitted : (state.recordedAt.ifBlank('—')), amount);
+      }
+      if (index > currentIndex) {
+        final estimated = state.key == 'harvest' && harvestDate.trim().isNotEmpty ? harvestDate : l10n.plotStatusUpcoming;
+        return l10n.plotMilestoneUpcoming(estimated, amount);
+      }
+      return l10n.plotEvidenceNotRecorded(amount);
+    }();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${index + 1}. $title · $status',
+          style: const TextStyle(
+            fontFamily: MuyuFonts.urbanist,
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          detail,
+          style: const TextStyle(
+            fontFamily: MuyuFonts.urbanist,
+            fontSize: 14,
+            color: Color(0x80000000),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+extension on String {
+  String ifBlank(String fallback) => trim().isEmpty ? fallback : this;
 }
 
 /// Coordinates written like Kotlin `PlotFinance.formatCoordinates`: `13.5310 S, 71.9670 W`.
