@@ -270,6 +270,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get publishTitle => 'Publicar';
 
   @override
+  String get publishEditPlot => 'Editar parcela';
+
+  @override
+  String get publishSaveChanges => 'Guardar cambios';
+
+  @override
   String publishStep(int current, int total) {
     return 'PASO $current DE $total';
   }
@@ -287,19 +293,46 @@ class AppLocalizationsEs extends AppLocalizations {
   String get publishPlotName => 'Nombre de la parcela';
 
   @override
+  String get publishPlotNameHint => 'p. ej. Parcela Esperanza';
+
+  @override
   String get publishCrop => 'Tipo de cultivo';
 
   @override
-  String get publishArea => 'Área (hectáreas)';
+  String get publishCropHint => 'p. ej. Papa huayro';
+
+  @override
+  String get publishArea => 'Área';
+
+  @override
+  String get publishAreaHint => '3.5 ha';
 
   @override
   String get publishHarvest => 'Cosecha estimada';
 
   @override
-  String get publishHarvestHint => 'Selecciona una fecha';
+  String get publishHarvestHint => '15 Feb 2027';
+
+  @override
+  String get publishCover => 'Foto de portada';
+
+  @override
+  String get publishAddPhoto => 'Agregar foto';
+
+  @override
+  String get publishCoverImage => 'Foto de portada del lote';
 
   @override
   String get publishNextLocation => 'Siguiente: ubicación';
+
+  @override
+  String get publishUseLocation => 'Usar mi ubicación actual';
+
+  @override
+  String get publishLocating => 'Obteniendo tu ubicación…';
+
+  @override
+  String get publishMap => 'Mapa del lote';
 
   @override
   String get publishRegion => 'Región';
@@ -314,10 +347,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get publishAddress => 'Dirección o referencia';
 
   @override
+  String get publishAddressHint => 'p. ej. Cerca de la carretera principal';
+
+  @override
   String get publishNextFinancing => 'Siguiente: financiamiento';
 
   @override
-  String get publishTotal => 'Monto total del financiamiento (S/)';
+  String get publishTotal => 'Monto total del financiamiento';
 
   @override
   String get publishCycle => 'Duración del ciclo';
@@ -328,7 +364,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get publishMilestones => 'Hitos de pago: 4';
+  String get publishMilestones => 'Hitos de pago';
 
   @override
   String get publishPlan => 'Plan de desembolsos';
@@ -356,7 +392,68 @@ class AppLocalizationsEs extends AppLocalizations {
   String get publishConfirm => 'Publicar parcela';
 
   @override
+  String get publishConfirmShort => 'Confirmar';
+
+  @override
   String get publishSuccess => '¡Tu parcela está publicada!';
+
+  @override
+  String publishSuccessBody(String name) {
+    return '$name ya está visible en el catálogo.';
+  }
+
+  @override
+  String get publishResultTitle => 'Publicación';
+
+  @override
+  String publishFarmerRole(String name) {
+    return 'AGRICULTOR · $name';
+  }
+
+  @override
+  String publishBeforeFunding(String date) {
+    return '$date · Antes del financiamiento';
+  }
+
+  @override
+  String publishByFarmer(String name) {
+    return 'Publicación de $name';
+  }
+
+  @override
+  String get publishFinancingLabel => 'Financiamiento';
+
+  @override
+  String get publishPlanLabel => 'Plan';
+
+  @override
+  String publishHitos(String count) {
+    return '$count hitos';
+  }
+
+  @override
+  String get publishPublishedLabel => 'Publicada';
+
+  @override
+  String get publishGpsValid => 'GPS válido · Dentro de la parcela';
+
+  @override
+  String publishGpsDetail(String coords, int meters) {
+    return '$coords · Precisión: $meters m';
+  }
+
+  @override
+  String get publishAvailableUnfunded => 'Disponible, aún no financiada';
+
+  @override
+  String get publishAvailableUnfundedBody =>
+      'No hay depósito Escrow ni cuotas liberadas. Puedes recibir solicitudes de visita.';
+
+  @override
+  String get publishViewPlot => 'Ver parcela';
+
+  @override
+  String get publishGoHome => 'Ir a inicio';
 
   @override
   String get publishRequired => 'Completa este campo.';
@@ -1554,6 +1651,150 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loginForgotPassword => '¿Olvidaste tu contraseña?';
+
+  @override
+  String get evidenceSelectTitle => 'Seleccionar hito';
+
+  @override
+  String get evidenceRecordTitle => 'Registrar evidencia';
+
+  @override
+  String evidenceSeason(String year) {
+    return 'Temporada $year';
+  }
+
+  @override
+  String get evidenceAddPhoto => 'Agregar una foto';
+
+  @override
+  String get evidencePhotoTypesMax => 'JPG / PNG   máx. 10 MB';
+
+  @override
+  String get evidenceTakePhoto => 'Tomar foto';
+
+  @override
+  String get evidenceOpenGallery => 'Abrir galería';
+
+  @override
+  String get evidencePhotoGps => 'La foto guardará la fecha, la hora y la ubicación GPS.';
+
+  @override
+  String get evidenceInputUsed => 'Insumo usado';
+
+  @override
+  String get evidenceInputPlaceholder => 'Insumo';
+
+  @override
+  String get evidenceAmountApplied => 'Cantidad aplicada';
+
+  @override
+  String get evidenceAmountHint => '200 kg/ha';
+
+  @override
+  String get evidenceNotes => 'Notas adicionales (opcional)';
+
+  @override
+  String get evidenceNotesHint => 'p. ej. Se aplicó fertilizante...';
+
+  @override
+  String get evidenceContinue => 'Continuar';
+
+  @override
+  String get evidenceLocationOk => 'Ubicación dentro de la parcela';
+
+  @override
+  String evidenceLocationOkBody(int meters) {
+    return 'GPS verificado · precisión de $meters m';
+  }
+
+  @override
+  String get evidenceLocationWrong => 'La ubicación no coincide con esta parcela';
+
+  @override
+  String get evidenceLocationWrongBody =>
+      'Debes estar a menos de 100 m del GPS de la parcela para enviar con conexión.';
+
+  @override
+  String get evidenceRecheck => 'Volver a verificar ubicación';
+
+  @override
+  String get evidenceRecheckLoading => 'Verificando ubicación…';
+
+  @override
+  String get evidenceLocationLoadingBody =>
+      'Obteniendo GPS de tu foto. Mantén la app abierta un momento.';
+
+  @override
+  String get evidenceLocationRecorded => 'Ubicación registrada';
+
+  @override
+  String get evidenceOfflineBanner =>
+      'Tu evidencia se guardó en este teléfono y se enviará automáticamente cuando recuperes señal.';
+
+  @override
+  String get syncConnectedChip => 'Conectado';
+
+  @override
+  String get plotRecordEvidence => 'Registrar evidencia';
+
+  @override
+  String get plotRequestExtension => 'Solicitar prórroga de hito';
+
+  @override
+  String plotMilestonesAmount(String amount) {
+    return 'HITOS DEL CICLO · $amount';
+  }
+
+  @override
+  String plotEvidenceNotRecorded(String amount) {
+    return 'Evidencia aún no registrada · $amount';
+  }
+
+  @override
+  String plotMilestoneUpcoming(String date, String amount) {
+    return '$date (estimado) · $amount';
+  }
+
+  @override
+  String plotMilestoneDetail(String date, String amount) {
+    return '$date · $amount';
+  }
+
+  @override
+  String get plotStatusUpcoming => 'Próximo';
+
+  @override
+  String get plotStatusPendingMilestone => 'Pendiente';
+
+  @override
+  String get plotStatusSubmitted => 'Enviado';
+
+  @override
+  String get plotApproved => 'Aprobado';
+
+  @override
+  String get plotNeedsCorrection => 'Necesita corrección';
+
+  @override
+  String get extensionTitle => 'Solicitar una prórroga';
+
+  @override
+  String extensionCurrent(String date) {
+    return 'Fecha límite actual: $date';
+  }
+
+  @override
+  String get extensionNewDate => 'Nueva fecha propuesta';
+
+  @override
+  String get extensionReason => 'Motivo del retraso *';
+
+  @override
+  String get extensionReasonHint =>
+      'p. ej. La lluvia impidió aplicar el fertilizante con seguridad';
+
+  @override
+  String get extensionSend => 'Enviar solicitud';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).

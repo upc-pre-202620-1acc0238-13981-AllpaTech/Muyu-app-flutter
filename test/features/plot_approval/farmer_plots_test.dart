@@ -11,6 +11,7 @@ import 'package:muyu_app/core/storage/user_preferences.dart';
 import 'package:muyu_app/features/plot_approval/application/farmer_plots_controller.dart';
 import 'package:muyu_app/features/plot_approval/domain/farmer_plot.dart';
 import 'package:muyu_app/features/plot_approval/domain/farmer_plot_repository.dart';
+import 'package:muyu_app/features/plot_approval/infrastructure/repositories/backend_farmer_plot_repository.dart';
 import 'package:muyu_app/features/plot_approval/domain/plot_finance.dart';
 import 'package:muyu_app/features/plot_approval/presentation/myplots/my_plots_view.dart';
 import 'package:muyu_app/features/plot_approval/presentation/publish/publish_plot_screen.dart';
@@ -225,6 +226,21 @@ void main() {
       expect(deleted!.headers['Authorization'], 'Bearer jwt');
       expect(c.read(farmerPlotsProvider).value, isEmpty);
     });
+
+    test('a funded plot stays funded for the farmer if the server still says available', () async {
+      final c = await containerWith((request) async {
+        if (request.method == 'PUT') return http.Response('', 204);
+        return http.Response(jsonEncode([plotJson(1, farmer)]), 200);
+      });
+      final repository = c.read(farmerPlotRepositoryProvider);
+      await repository.save(
+        'jwt',
+        FarmerPlot.fromJson(plotJson(1, farmer)).fundedBy('valeria@muyu.pe'),
+      );
+      final plots = await repository.getAll('jwt');
+      expect(plots.single.status, 'funded');
+      expect(plots.single.fundedByEmail, 'valeria@muyu.pe');
+    });
   });
 
   group('screens', () {
@@ -276,7 +292,7 @@ void main() {
       await tester.tap(find.text('View plot'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Plot details'), findsOneWidget);
+      expect(find.text('Plot 1'), findsWidgets);
       // The visits card sits above the actions, so scroll down to them.
       await tester.scrollUntilVisible(find.text('Delete plot'), 200);
       expect(find.text('Edit plot'), findsOneWidget);
@@ -288,6 +304,11 @@ void main() {
         () => containerWith((_) async => http.Response('[]', 200)),
       ))!;
       await pumpScreen(tester, c, const PublishPlotScreen());
+
+      expect(find.text('Cover photo'), findsOneWidget);
+      expect(find.text('Add photo'), findsOneWidget);
+      expect(find.text('PLOT INFORMATION'), findsOneWidget);
+      expect(find.text('STEP 1 OF 3'), findsOneWidget);
 
       await tester.tap(find.text('Next: location'));
       await tester.pumpAndSettle();

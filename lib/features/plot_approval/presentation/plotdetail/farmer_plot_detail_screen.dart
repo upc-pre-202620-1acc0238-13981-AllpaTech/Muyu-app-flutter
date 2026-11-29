@@ -6,16 +6,20 @@ import '../../../../core/designsystem/components/muyu_controls.dart';
 import '../../../../core/designsystem/components/plot_photo.dart';
 import '../../../../core/theme/muyu_colors.dart';
 import '../../../../core/theme/muyu_theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../application/farmer_plots_controller.dart';
 import '../../domain/farmer_plot.dart';
 import '../../domain/farmer_plot_repository.dart';
+import '../../domain/plot_finance.dart';
 import '../../domain/plot_status_label.dart';
 import '../../../climate_monitoring/application/weather_controller.dart';
 import '../../../climate_monitoring/presentation/weather_alert_screen.dart';
 import '../../../labor_execution/application/evidence_queue.dart';
 import '../../../labor_execution/application/milestone_evidence_service.dart';
 import '../../../labor_execution/presentation/milestone_widgets.dart';
-import '../../../labor_execution/presentation/record_evidence_screen.dart';
+import '../../../labor_execution/presentation/request_extension_screen.dart';
+import '../../../labor_execution/presentation/select_milestone_screen.dart';
+import '../publish/publish_plot_screen.dart';
 import '../visits/farmer_visits_card.dart';
 import '../../../plot_financing/presentation/harvest/harvest_delivery_screens.dart';
 
@@ -37,21 +41,9 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
   Future<void> edit() async {
     final updated = await Navigator.push<FarmerPlot>(
       context,
-      MaterialPageRoute(builder: (_) => EditFarmerPlotScreen(plot: plot)),
+      MaterialPageRoute(builder: (_) => PublishPlotScreen(existing: plot)),
     );
-    if (updated == null || !mounted) return;
-    setState(() {
-      busy = true;
-      failed = false;
-    });
-    try {
-      await ref.read(farmerPlotsProvider.notifier).updatePlot(updated);
-      if (mounted) setState(() => plot = updated);
-    } on PlotException {
-      if (mounted) setState(() => failed = true);
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
+    if (updated != null && mounted) setState(() => plot = updated);
   }
 
   Future<void> delete() async {
@@ -95,11 +87,10 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
     }
   }
 
-  Future<void> recordEvidence(String milestoneKey) async {
+  Future<void> recordEvidence() async {
+    final shown = ref.read(evidenceQueueProvider.notifier).withQueued(plot);
     final result = await Navigator.of(context).push<EvidenceSubmission>(
-      MaterialPageRoute(
-        builder: (_) => RecordEvidenceScreen(plot: plot, milestoneKey: milestoneKey),
-      ),
+      MaterialPageRoute(builder: (_) => SelectMilestoneScreen(plot: shown)),
     );
     if (result == null || !mounted) return;
     setState(() => plot = result.plot);
@@ -116,18 +107,31 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
     );
   }
 
+  Future<void> requestExtension() async {
+    final updated = await Navigator.of(context).push<FarmerPlot>(
+      MaterialPageRoute(builder: (_) => RequestExtensionScreen(plot: plot)),
+    );
+    if (updated != null && mounted) setState(() => plot = updated);
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(evidenceQueueProvider);
-    final shown = ref.read(evidenceQueueProvider.notifier).withQueued(plot);
-    final editable = !plot.isFunded;
-    final current = shown.currentMilestone;
+    ref.listen(farmerPlotsProvider, (previous, next) {
+      final updated = next.value?.where((item) => item.id == plot.id).firstOrNull;
+      if (updated != null && updated != plot) setState(() => plot = updated);
+    });
+    final live =
+        ref.watch(farmerPlotsProvider).value?.where((item) => item.id == plot.id).firstOrNull ?? plot;
+    final shown = ref.read(evidenceQueueProvider.notifier).withQueued(live);
+    final editable = !live.isFunded;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: MuyuColors.background,
       body: Column(
         children: [
           GreenTitleHeader(
-            title: plot.isFunded ? (es ? '${plot.name} parcela' : '${plot.name} plot') : plot.name,
+            title: live.isFunded ? (es ? 'Parcela ${live.name}' : '${live.name} plot') : live.name,
             onBack: () => Navigator.pop(context),
           ),
           Expanded(
@@ -135,53 +139,68 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
               padding: EdgeInsets.zero,
               children: [
                 PlotPhoto(
-                  source: plot.imageUri,
-                  description: plot.name,
-                  height: plot.isFunded ? 180 : 239,
+                  source: live.imageUri,
+                  description: live.name,
+                  height: live.isFunded ? 180 : 239,
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(19, 16, 19, 28),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Hero(plot: plot),
-                      const SizedBox(height: 16),
-                      _Card(
-                        title: es ? 'Información de la parcela' : 'Plot information',
-                        rows: {
-                          es ? 'Cultivo' : 'Crop': plot.crop,
-                          es ? 'Área' : 'Area': plot.area,
-                          es ? 'Cosecha' : 'Harvest': plot.harvestDate,
-                          es ? 'Ubicación' : 'Location': plot.place,
-                          es ? 'Ciclo' : 'Cycle': plot.cycle,
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      _Card(
-                        title: es ? 'Estado financiero' : 'Financial status',
-                        rows: {
-                          es ? 'Monto' : 'Amount': plot.amount,
-                          es ? 'Etapa' : 'Stage': plot.stage,
-                          es ? 'Progreso' : 'Progress': '${plot.progress}%',
-                          es ? 'Hitos' : 'Milestones': plot.milestones,
-                        },
-                      ),
-                      if (plot.isFunded && plot.milestoneStates.isNotEmpty) ...[
+                      if (live.isFunded) _FundedHero(plot: live) else _Hero(plot: live),
+                      if (!live.isFunded) ...[
                         const SizedBox(height: 16),
-                        MilestonePlanCard(
-                          milestones: shown.milestoneStates,
-                          actionLabel: (milestone) => milestone.key == current?.key
-                              ? (milestone.needsCorrection
-                                    ? (es ? 'Corregir evidencia' : 'Correct evidence')
-                                    : (es ? 'Registrar evidencia' : 'Record evidence'))
-                              : null,
-                          onAction: busy ? null : (milestone) => recordEvidence(milestone.key),
+                        _Card(
+                          title: es ? 'Información de la parcela' : 'Plot information',
+                          rows: {
+                            es ? 'Cultivo' : 'Crop': live.crop,
+                            es ? 'Área' : 'Area': live.area,
+                            es ? 'Cosecha' : 'Harvest': live.harvestDate,
+                            es ? 'Ubicación' : 'Location': live.place,
+                            es ? 'Ciclo' : 'Cycle': live.cycle,
+                          },
                         ),
                         const SizedBox(height: 16),
-                        FarmerHarvestNotice(plot: plot),
+                        _Card(
+                          title: es ? 'Estado financiero' : 'Financial status',
+                          rows: {
+                            es ? 'Monto' : 'Amount': live.amount,
+                            es ? 'Etapa' : 'Stage': live.stage,
+                            es ? 'Progreso' : 'Progress': '${live.progress}%',
+                            es ? 'Hitos' : 'Milestones': live.milestones,
+                          },
+                        ),
+                      ],
+                      if (live.isFunded) ...[
+                        const SizedBox(height: 16),
+                        FarmerHarvestNotice(plot: live),
+                        const SizedBox(height: 16),
+                        CycleMilestonesCard(plot: shown),
+                        const SizedBox(height: 20),
+                        MuyuActionButton(
+                          label: l10n.plotRecordEvidence,
+                          color: MuyuColors.action,
+                          enabled: !busy,
+                          onTap: () => recordEvidence(),
+                        ),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: busy ? null : requestExtension,
+                          child: Text(
+                            l10n.plotRequestExtension,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontFamily: MuyuFonts.urbanist,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                              color: MuyuColors.olive,
+                            ),
+                          ),
+                        ),
                       ],
                       const SizedBox(height: 16),
-                      FarmerVisitsCard(plotId: plot.id),
+                      FarmerVisitsCard(plotId: live.id),
                       if (failed)
                         Padding(
                           padding: const EdgeInsets.only(top: 12),
@@ -191,30 +210,27 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
                           ),
                         ),
                       const SizedBox(height: 20),
-                      FilledButton.icon(
-                        onPressed: () => Navigator.of(context).push<void>(
-                          MaterialPageRoute(builder: (_) => WeatherAlertScreen(plot: plot)),
-                        ),
-                        icon: const Icon(Icons.cloud_outlined),
-                        label: Text(es ? 'Ver alerta climática' : 'View weather alert'),
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(55),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                      MuyuActionButton(
+                        label: es ? 'Ver alerta climática' : 'View weather alert',
+                        color: MuyuColors.olive,
+                        onTap: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(builder: (_) => WeatherAlertScreen(plot: live)),
                         ),
                       ),
                       const SizedBox(height: 10),
                       if (editable) ...[
-                        FilledButton.icon(
-                          onPressed: busy ? null : edit,
-                          icon: const Icon(Icons.edit_outlined),
-                          label: Text(es ? 'Editar parcela' : 'Edit plot'),
+                        MuyuActionButton(
+                          label: es ? 'Editar parcela' : 'Edit plot',
+                          color: MuyuColors.olive,
+                          enabled: !busy,
+                          onTap: () => edit(),
                         ),
                         const SizedBox(height: 10),
-                        OutlinedButton.icon(
-                          onPressed: busy ? null : delete,
-                          icon: const Icon(Icons.delete_outline),
-                          label: Text(es ? 'Eliminar parcela' : 'Delete plot'),
-                          style: OutlinedButton.styleFrom(foregroundColor: MuyuColors.errorBorder),
+                        MuyuActionButton(
+                          label: es ? 'Eliminar parcela' : 'Delete plot',
+                          color: MuyuColors.logoutRed,
+                          enabled: !busy,
+                          onTap: () => delete(),
                         ),
                       ] else
                         Text(
@@ -240,92 +256,51 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
   }
 }
 
-class EditFarmerPlotScreen extends StatefulWidget {
-  const EditFarmerPlotScreen({super.key, required this.plot});
+class _FundedHero extends StatelessWidget {
+  const _FundedHero({required this.plot});
   final FarmerPlot plot;
-  @override
-  State<EditFarmerPlotScreen> createState() => _EditFarmerPlotScreenState();
-}
-
-class _EditFarmerPlotScreenState extends State<EditFarmerPlotScreen> {
-  final form = GlobalKey<FormState>();
-  late final controllers = <TextEditingController>[
-    TextEditingController(text: widget.plot.name),
-    TextEditingController(text: widget.plot.crop),
-    TextEditingController(text: widget.plot.area),
-    TextEditingController(text: widget.plot.harvestDate),
-    TextEditingController(text: widget.plot.place),
-    TextEditingController(text: widget.plot.amount),
-    TextEditingController(text: widget.plot.cycle),
-  ];
-  bool get es => Localizations.localeOf(context).languageCode == 'es';
-
-  @override
-  void dispose() {
-    for (final c in controllers) {
-      c.dispose();
-    }
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
-    final labels = es
-        ? ['Nombre', 'Cultivo', 'Área', 'Fecha de cosecha', 'Ubicación', 'Monto', 'Ciclo']
-        : ['Name', 'Crop', 'Area', 'Harvest date', 'Location', 'Amount', 'Cycle'];
-    return Scaffold(
-      backgroundColor: MuyuColors.background,
-      body: Column(
-        children: [
-          GreenTitleHeader(
-            title: es ? 'Editar parcela' : 'Edit plot',
-            onBack: () => Navigator.pop(context),
-          ),
-          Expanded(
-            child: Form(
-              key: form,
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: [
-                  for (var i = 0; i < controllers.length; i++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 14),
-                      child: TextFormField(
-                        controller: controllers[i],
-                        decoration: InputDecoration(
-                          labelText: labels[i],
-                          filled: true,
-                          fillColor: Colors.white,
-                        ),
-                        validator: (value) => (value ?? '').trim().isEmpty
-                            ? (es ? 'Campo obligatorio' : 'Required field')
-                            : null,
-                      ),
-                    ),
-                  FilledButton(
-                    onPressed: () {
-                      if (!form.currentState!.validate()) return;
-                      Navigator.pop(
-                        context,
-                        widget.plot.copyWith(
-                          name: controllers[0].text.trim(),
-                          crop: controllers[1].text.trim(),
-                          area: controllers[2].text.trim(),
-                          harvestDate: controllers[3].text.trim(),
-                          place: controllers[4].text.trim(),
-                          amount: controllers[5].text.trim(),
-                          cycle: controllers[6].text.trim(),
-                        ),
-                      );
-                    },
-                    child: Text(es ? 'Guardar cambios' : 'Save changes'),
-                  ),
-                ],
+    final es = Localizations.localeOf(context).languageCode == 'es';
+    final funded = es ? 'Financiada' : 'Financed';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Row(
+          children: [
+            PeruFlag(),
+            SizedBox(width: 6),
+            Text(
+              'PERU',
+              style: TextStyle(
+                fontFamily: MuyuFonts.urbanist,
+                fontSize: 12,
+                color: Color(0xFF555555),
               ),
             ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          es ? 'Parcela ${plot.name} · $funded' : '${plot.name} plot · $funded',
+          style: const TextStyle(
+            fontFamily: MuyuFonts.urbanist,
+            fontWeight: FontWeight.w600,
+            fontSize: 21,
+            color: MuyuColors.forest,
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          '${plot.crop} · ${plot.area}',
+          style: const TextStyle(fontSize: 16, color: Color(0x80000000)),
+        ),
+        Text(
+          '${plot.place} · ${PlotFinance.cycleLabel(plot.harvestDate)}',
+          style: const TextStyle(fontSize: 16, color: Color(0x80000000)),
+        ),
+      ],
     );
   }
 }

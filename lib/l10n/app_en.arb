@@ -99,6 +99,8 @@
   },
 
   "publishTitle": "Publish",
+  "publishEditPlot": "Edit plot",
+  "publishSaveChanges": "Save changes",
   "publishStep": "STEP {current} OF {total}",
   "@publishStep": {
     "placeholders": {
@@ -110,17 +112,27 @@
   "publishStepLocation": "PLOT LOCATION",
   "publishStepFinancing": "FINANCING",
   "publishPlotName": "Plot name",
+  "publishPlotNameHint": "e.g. Esperanza Plot",
   "publishCrop": "Crop type",
-  "publishArea": "Area (hectares)",
+  "publishCropHint": "e.g. Huayro potato",
+  "publishArea": "Area",
+  "publishAreaHint": "3.5 ha",
   "publishHarvest": "Estimated harvest",
-  "publishHarvestHint": "Select a date",
+  "publishHarvestHint": "15 Feb 2027",
+  "publishCover": "Cover photo",
+  "publishAddPhoto": "Add photo",
+  "publishCoverImage": "Plot cover photo",
   "publishNextLocation": "Next: location",
+  "publishUseLocation": "Use my current location",
+  "publishLocating": "Getting your location…",
+  "publishMap": "Plot map",
   "publishRegion": "Region",
   "publishProvince": "Province",
   "publishDistrict": "District",
   "publishAddress": "Address or landmark",
+  "publishAddressHint": "e.g. Near the main road",
   "publishNextFinancing": "Next: financing",
-  "publishTotal": "Total financing amount (S/)",
+  "publishTotal": "Total financing amount",
   "publishCycle": "Cycle duration",
   "publishCycleMonths": "{months} months",
   "@publishCycleMonths": {
@@ -128,7 +140,7 @@
       "months": { "type": "int" }
     }
   },
-  "publishMilestones": "Payment milestones: 4",
+  "publishMilestones": "Payment milestones",
   "publishPlan": "Disbursement plan",
   "publishPlanPlanting": "Planting",
   "publishPlanIrrigation": "Irrigation",
@@ -137,7 +149,54 @@
   "publishFundsHeld": "Funds will remain in custody and will be released after each milestone is approved.",
   "publishAcceptCustody": "I have read and accept the custody (escrow) agreement",
   "publishConfirm": "Publish plot",
+  "publishConfirmShort": "Confirm",
   "publishSuccess": "Your plot is published!",
+  "publishSuccessBody": "{name} is now visible in the catalog.",
+  "@publishSuccessBody": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "publishResultTitle": "Publication",
+  "publishFarmerRole": "FARMER · {name}",
+  "@publishFarmerRole": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "publishBeforeFunding": "{date} · Before financing",
+  "@publishBeforeFunding": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "publishByFarmer": "Published by {name}",
+  "@publishByFarmer": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "publishFinancingLabel": "Financing",
+  "publishPlanLabel": "Plan",
+  "publishHitos": "{count} milestones",
+  "@publishHitos": {
+    "placeholders": {
+      "count": { "type": "String" }
+    }
+  },
+  "publishPublishedLabel": "Published",
+  "publishGpsValid": "Valid GPS · Inside the plot",
+  "publishGpsDetail": "{coords} · Accuracy: {meters} m",
+  "@publishGpsDetail": {
+    "placeholders": {
+      "coords": { "type": "String" },
+      "meters": { "type": "int" }
+    }
+  },
+  "publishAvailableUnfunded": "Available, not yet financed",
+  "publishAvailableUnfundedBody": "There is no Escrow deposit or released installments. You can receive visit requests.",
+  "publishViewPlot": "View plot",
+  "publishGoHome": "Go to home",
   "publishRequired": "Complete this field.",
   "publishNumberInvalid": "Enter an amount greater than zero.",
   "publishRejected": "We could not publish the plot. Please try again.",
@@ -584,5 +643,55 @@
   "@resetSentBody": { "placeholders": { "email": { "type": "String" } } },
   "resetDemoNotice": "Recovery preview: the server does not yet send reset emails.",
   "resetBackLogin": "Back to sign in",
-  "loginForgotPassword": "Forgot your password?"
+  "loginForgotPassword": "Forgot your password?",
+
+  "evidenceSelectTitle": "Select milestone",
+  "evidenceRecordTitle": "Record evidence",
+  "evidenceSeason": "{year} Season",
+  "@evidenceSeason": { "placeholders": { "year": { "type": "String" } } },
+  "evidenceAddPhoto": "Add a photo",
+  "evidencePhotoTypesMax": "JPG / PNG   max. 10 MB",
+  "evidenceTakePhoto": "Take photo",
+  "evidenceOpenGallery": "Open gallery",
+  "evidencePhotoGps": "The photo will save the date, time and GPS location.",
+  "evidenceInputUsed": "Input used",
+  "evidenceInputPlaceholder": "Input",
+  "evidenceAmountApplied": "Amount applied",
+  "evidenceAmountHint": "200 kg/ha",
+  "evidenceNotes": "Additional notes (optional)",
+  "evidenceNotesHint": "e.g. Fertilizer was applied...",
+  "evidenceContinue": "Continue",
+  "evidenceLocationOk": "Location within the plot",
+  "evidenceLocationOkBody": "GPS verified · accuracy of {meters} m",
+  "@evidenceLocationOkBody": { "placeholders": { "meters": { "type": "int" } } },
+  "evidenceLocationWrong": "The location does not match this plot",
+  "evidenceLocationWrongBody": "You must be within 100 m of the plot GPS to submit while online.",
+  "evidenceRecheck": "Re-check location",
+  "evidenceRecheckLoading": "Checking location…",
+  "evidenceLocationLoadingBody": "Getting GPS from your photo. Keep the app open a moment.",
+  "evidenceLocationRecorded": "Location recorded",
+  "evidenceOfflineBanner": "Your evidence was saved on this phone and will be sent automatically when you reconnect.",
+  "syncConnectedChip": "Connected",
+  "plotRecordEvidence": "Record evidence",
+  "plotRequestExtension": "Request milestone extension",
+  "plotMilestonesAmount": "CYCLE MILESTONES · {amount}",
+  "@plotMilestonesAmount": { "placeholders": { "amount": { "type": "String" } } },
+  "plotEvidenceNotRecorded": "Evidence not yet recorded · {amount}",
+  "@plotEvidenceNotRecorded": { "placeholders": { "amount": { "type": "String" } } },
+  "plotMilestoneUpcoming": "{date} (estimated) · {amount}",
+  "@plotMilestoneUpcoming": { "placeholders": { "date": { "type": "String" }, "amount": { "type": "String" } } },
+  "plotMilestoneDetail": "{date} · {amount}",
+  "@plotMilestoneDetail": { "placeholders": { "date": { "type": "String" }, "amount": { "type": "String" } } },
+  "plotStatusUpcoming": "Upcoming",
+  "plotStatusPendingMilestone": "Pending",
+  "plotStatusSubmitted": "Submitted",
+  "plotApproved": "Approved",
+  "plotNeedsCorrection": "Needs correction",
+  "extensionTitle": "Request an extension",
+  "extensionCurrent": "Current deadline: {date}",
+  "@extensionCurrent": { "placeholders": { "date": { "type": "String" } } },
+  "extensionNewDate": "Proposed new date",
+  "extensionReason": "Reason for delay *",
+  "extensionReasonHint": "e.g. Rain prevented a safe fertilizer application",
+  "extensionSend": "Send request"
 }

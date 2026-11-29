@@ -76,6 +76,8 @@ void main() {
     expect(result.paymentMethod, method);
     expect(update!.url.path, '/mobile/plots/8');
     expect(update!.headers['Authorization'], 'Bearer jwt');
+    expect(container.read(merchantFinancingProvider).value!.single.status, 'funded');
+    expect(container.read(merchantFinancingProvider).value!.single.fundedByEmail, merchantEmail);
     return jsonDecode(update!.body) as Map<String, dynamic>;
   }
 

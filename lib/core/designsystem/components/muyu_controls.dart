@@ -99,3 +99,48 @@ class PeruFlag extends StatelessWidget {
     );
   }
 }
+
+/// Full-width action used on plot details: same size and type for every action.
+class MuyuActionButton extends StatelessWidget {
+  const MuyuActionButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.color = MuyuColors.olive,
+    this.enabled = true,
+  });
+
+  final String label;
+  final VoidCallback? onTap;
+  final Color color;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = enabled && onTap != null;
+    return Material(
+      color: active ? color : color.withValues(alpha: 0.45),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: active ? onTap : null,
+        borderRadius: BorderRadius.circular(16),
+        child: SizedBox(
+          height: 54,
+          width: double.infinity,
+          child: Center(
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: MuyuFonts.urbanist,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

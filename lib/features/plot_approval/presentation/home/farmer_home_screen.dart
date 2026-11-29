@@ -43,11 +43,11 @@ class _FarmerHomeScreenState extends ConsumerState<FarmerHomeScreen> {
           children: [
             switch (_tab) {
               FarmerTab.home => _FarmerHomeTab(onGoToPlots: () => _select(FarmerTab.plot)),
-              FarmerTab.plot => const SizedBox.expand(
+              FarmerTab.plot => SizedBox.expand(
                 child: Column(
                   children: [
-                    _MyPlotsHeader(),
-                    Expanded(child: MyPlotsView(bottomInset: farmerScrollBottomInset)),
+                    _MyPlotsHeader(onGoHome: () => _select(FarmerTab.home)),
+                    const Expanded(child: MyPlotsView(bottomInset: farmerScrollBottomInset)),
                   ],
                 ),
               ),
@@ -293,7 +293,9 @@ class _HomeSearchBar extends StatelessWidget {
 
 /// Kotlin `FarmerMyPlotsScreen` header: title and the lime Publish button.
 class _MyPlotsHeader extends StatelessWidget {
-  const _MyPlotsHeader();
+  const _MyPlotsHeader({this.onGoHome});
+
+  final VoidCallback? onGoHome;
 
   @override
   Widget build(BuildContext context) {
@@ -317,7 +319,7 @@ class _MyPlotsHeader extends StatelessWidget {
                 color: MuyuColors.lime,
                 borderRadius: BorderRadius.circular(10),
                 child: InkWell(
-                  onTap: () => openPublishPlot(context),
+                  onTap: () => openPublishPlot(context, onGoHome: onGoHome),
                   borderRadius: BorderRadius.circular(10),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),

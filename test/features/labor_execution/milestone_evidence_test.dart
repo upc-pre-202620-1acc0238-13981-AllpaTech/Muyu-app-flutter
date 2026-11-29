@@ -237,16 +237,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Location recorded'), findsOneWidget);
     await tester.tap(find.text('Take photo'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Input used'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Water').last);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.widgetWithText(TextField, 'Amount applied'), '200 L');
+    expect(find.text('Location within the plot'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Input'), 'Water');
+    await tester.enterText(find.widgetWithText(TextField, '200 kg/ha'), '200 L');
     await tester.pump();
-    await tester.tap(find.text('Send evidence'));
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pumpAndSettle();
 
@@ -292,10 +290,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Compost'), findsOneWidget);
-    expect(find.text('Approving releases S/ 2 000 from escrow.'), findsOneWidget);
-    await tester.tap(find.text('Approve milestone'));
+    await tester.ensureVisible(find.text('Review evidence'));
+    await tester.tap(find.text('Review evidence'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Approve and release'));
+    expect(find.text('Approve and release payment'), findsOneWidget);
+    await tester.ensureVisible(find.text('Approve and release payment'));
+    await tester.tap(find.text('Approve and release payment'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.textContaining('Approve and release S/'));
+    await tester.tap(find.textContaining('Approve and release S/'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pumpAndSettle();
 

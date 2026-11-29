@@ -25,6 +25,70 @@ abstract final class PlotFinance {
     return 'S/ $grouped';
   }
 
+  /// Harvest year shown on evidence screens, from Kotlin `PlotFinance.seasonYear`.
+  static String seasonYear(String harvestDate) {
+    final parsed = _parseDate(harvestDate);
+    if (parsed != null) return parsed.year.toString();
+    final match = RegExp(r'(19|20)\d{2}').firstMatch(harvestDate);
+    if (match != null) return match.group(0)!;
+    return DateTime.now().year.toString();
+  }
+
+  /// Kotlin `PlotFinance.cycleLabel`: `Nov 2026 to Mar 2027 · 4 milestones`.
+  static String cycleLabel(String harvestDate) {
+    final harvest = _parseDate(harvestDate);
+    if (harvest == null) return '6 months · 4 milestones';
+    final start = DateTime.now();
+    return '${_monthAbbr(start)} ${start.year} to ${_monthAbbr(harvest)} ${harvest.year} · 4 milestones';
+  }
+
+  static DateTime? _parseDate(String value) {
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return null;
+    final iso = DateTime.tryParse(trimmed);
+    if (iso != null) return iso;
+    final match = RegExp(
+      r'^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})$',
+    ).firstMatch(trimmed);
+    if (match == null) return null;
+    const months = {
+      'jan': 1,
+      'feb': 2,
+      'mar': 3,
+      'apr': 4,
+      'may': 5,
+      'jun': 6,
+      'jul': 7,
+      'aug': 8,
+      'sep': 9,
+      'oct': 10,
+      'nov': 11,
+      'dec': 12,
+      'ene': 1,
+      'abr': 4,
+      'ago': 8,
+      'dic': 12,
+    };
+    final month = months[match.group(2)!.toLowerCase().substring(0, 3)];
+    if (month == null) return null;
+    return DateTime(int.parse(match.group(3)!), month, int.parse(match.group(1)!));
+  }
+
+  static String _monthAbbr(DateTime date) => const [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ][date.month - 1];
+
   /// Planting, irrigation, fertilization and harvest amounts, in that order.
   static List<double> disbursement(double total) {
     final share = total * _milestoneShare;

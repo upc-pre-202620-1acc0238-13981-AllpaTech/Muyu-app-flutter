@@ -81,7 +81,11 @@ class FarmerPlot {
     String? place,
     String? amount,
     String? cycle,
+    String? imageUri,
+    double? latitude,
+    double? longitude,
     List<WeatherMeasure>? weatherMeasures,
+    Map<String, dynamic>? rawJson,
   }) => FarmerPlot(
     id: id,
     name: name ?? this.name,
@@ -99,12 +103,12 @@ class FarmerPlot {
     ownerName: ownerName,
     publishedAt: publishedAt,
     fundedByEmail: fundedByEmail,
-    imageUri: imageUri,
-    latitude: latitude,
-    longitude: longitude,
+    imageUri: imageUri ?? this.imageUri,
+    latitude: latitude ?? this.latitude,
+    longitude: longitude ?? this.longitude,
     milestoneStates: milestoneStates,
     weatherMeasures: weatherMeasures ?? this.weatherMeasures,
-    rawJson: rawJson,
+    rawJson: rawJson ?? this.rawJson,
   );
 
   /// The plot after a merchant funds it, as Kotlin `BackendStateStore.fundPlot`
@@ -229,7 +233,7 @@ class FarmerPlot {
     place: json['place'] as String? ?? '',
     stage: json['stage'] as String? ?? '',
     progress: (json['progress'] as num?)?.toInt() ?? 0,
-    status: json['status'] as String? ?? '',
+    status: (json['status'] as String? ?? '').trim().toLowerCase(),
     amount: json['amount'] as String? ?? '',
     cycle: json['cycle'] as String? ?? '',
     milestones: json['milestones'] as String? ?? '',
@@ -316,6 +320,10 @@ class NewFarmerPlot {
     required this.place,
     required this.amount,
     required this.cycle,
+    this.imageUri,
+    this.latitude,
+    this.longitude,
+    this.accuracyMeters,
   });
 
   final String name;
@@ -325,4 +333,8 @@ class NewFarmerPlot {
   final String place;
   final String amount;
   final String cycle;
+  final String? imageUri;
+  final double? latitude;
+  final double? longitude;
+  final int? accuracyMeters;
 }

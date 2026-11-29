@@ -595,6 +595,18 @@ abstract class AppLocalizations {
   /// **'Publish'**
   String get publishTitle;
 
+  /// No description provided for @publishEditPlot.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit plot'**
+  String get publishEditPlot;
+
+  /// No description provided for @publishSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get publishSaveChanges;
+
   /// No description provided for @publishStep.
   ///
   /// In en, this message translates to:
@@ -625,17 +637,35 @@ abstract class AppLocalizations {
   /// **'Plot name'**
   String get publishPlotName;
 
+  /// No description provided for @publishPlotNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Esperanza Plot'**
+  String get publishPlotNameHint;
+
   /// No description provided for @publishCrop.
   ///
   /// In en, this message translates to:
   /// **'Crop type'**
   String get publishCrop;
 
+  /// No description provided for @publishCropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Huayro potato'**
+  String get publishCropHint;
+
   /// No description provided for @publishArea.
   ///
   /// In en, this message translates to:
-  /// **'Area (hectares)'**
+  /// **'Area'**
   String get publishArea;
+
+  /// No description provided for @publishAreaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'3.5 ha'**
+  String get publishAreaHint;
 
   /// No description provided for @publishHarvest.
   ///
@@ -646,14 +676,50 @@ abstract class AppLocalizations {
   /// No description provided for @publishHarvestHint.
   ///
   /// In en, this message translates to:
-  /// **'Select a date'**
+  /// **'15 Feb 2027'**
   String get publishHarvestHint;
+
+  /// No description provided for @publishCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo'**
+  String get publishCover;
+
+  /// No description provided for @publishAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get publishAddPhoto;
+
+  /// No description provided for @publishCoverImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Plot cover photo'**
+  String get publishCoverImage;
 
   /// No description provided for @publishNextLocation.
   ///
   /// In en, this message translates to:
   /// **'Next: location'**
   String get publishNextLocation;
+
+  /// No description provided for @publishUseLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my current location'**
+  String get publishUseLocation;
+
+  /// No description provided for @publishLocating.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting your location…'**
+  String get publishLocating;
+
+  /// No description provided for @publishMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Plot map'**
+  String get publishMap;
 
   /// No description provided for @publishRegion.
   ///
@@ -679,6 +745,12 @@ abstract class AppLocalizations {
   /// **'Address or landmark'**
   String get publishAddress;
 
+  /// No description provided for @publishAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Near the main road'**
+  String get publishAddressHint;
+
   /// No description provided for @publishNextFinancing.
   ///
   /// In en, this message translates to:
@@ -688,7 +760,7 @@ abstract class AppLocalizations {
   /// No description provided for @publishTotal.
   ///
   /// In en, this message translates to:
-  /// **'Total financing amount (S/)'**
+  /// **'Total financing amount'**
   String get publishTotal;
 
   /// No description provided for @publishCycle.
@@ -706,7 +778,7 @@ abstract class AppLocalizations {
   /// No description provided for @publishMilestones.
   ///
   /// In en, this message translates to:
-  /// **'Payment milestones: 4'**
+  /// **'Payment milestones'**
   String get publishMilestones;
 
   /// No description provided for @publishPlan.
@@ -757,11 +829,107 @@ abstract class AppLocalizations {
   /// **'Publish plot'**
   String get publishConfirm;
 
+  /// No description provided for @publishConfirmShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get publishConfirmShort;
+
   /// No description provided for @publishSuccess.
   ///
   /// In en, this message translates to:
   /// **'Your plot is published!'**
   String get publishSuccess;
+
+  /// No description provided for @publishSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now visible in the catalog.'**
+  String publishSuccessBody(String name);
+
+  /// No description provided for @publishResultTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Publication'**
+  String get publishResultTitle;
+
+  /// No description provided for @publishFarmerRole.
+  ///
+  /// In en, this message translates to:
+  /// **'FARMER · {name}'**
+  String publishFarmerRole(String name);
+
+  /// No description provided for @publishBeforeFunding.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · Before financing'**
+  String publishBeforeFunding(String date);
+
+  /// No description provided for @publishByFarmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Published by {name}'**
+  String publishByFarmer(String name);
+
+  /// No description provided for @publishFinancingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Financing'**
+  String get publishFinancingLabel;
+
+  /// No description provided for @publishPlanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get publishPlanLabel;
+
+  /// No description provided for @publishHitos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} milestones'**
+  String publishHitos(String count);
+
+  /// No description provided for @publishPublishedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get publishPublishedLabel;
+
+  /// No description provided for @publishGpsValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid GPS · Inside the plot'**
+  String get publishGpsValid;
+
+  /// No description provided for @publishGpsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{coords} · Accuracy: {meters} m'**
+  String publishGpsDetail(String coords, int meters);
+
+  /// No description provided for @publishAvailableUnfunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Available, not yet financed'**
+  String get publishAvailableUnfunded;
+
+  /// No description provided for @publishAvailableUnfundedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no Escrow deposit or released installments. You can receive visit requests.'**
+  String get publishAvailableUnfundedBody;
+
+  /// No description provided for @publishViewPlot.
+  ///
+  /// In en, this message translates to:
+  /// **'View plot'**
+  String get publishViewPlot;
+
+  /// No description provided for @publishGoHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to home'**
+  String get publishGoHome;
 
   /// No description provided for @publishRequired.
   ///
@@ -2958,6 +3126,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Forgot your password?'**
   String get loginForgotPassword;
+
+  /// No description provided for @evidenceSelectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select milestone'**
+  String get evidenceSelectTitle;
+
+  /// No description provided for @evidenceRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record evidence'**
+  String get evidenceRecordTitle;
+
+  /// No description provided for @evidenceSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} Season'**
+  String evidenceSeason(String year);
+
+  /// No description provided for @evidenceAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get evidenceAddPhoto;
+
+  /// No description provided for @evidencePhotoTypesMax.
+  ///
+  /// In en, this message translates to:
+  /// **'JPG / PNG   max. 10 MB'**
+  String get evidencePhotoTypesMax;
+
+  /// No description provided for @evidenceTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get evidenceTakePhoto;
+
+  /// No description provided for @evidenceOpenGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Open gallery'**
+  String get evidenceOpenGallery;
+
+  /// No description provided for @evidencePhotoGps.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo will save the date, time and GPS location.'**
+  String get evidencePhotoGps;
+
+  /// No description provided for @evidenceInputUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Input used'**
+  String get evidenceInputUsed;
+
+  /// No description provided for @evidenceInputPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get evidenceInputPlaceholder;
+
+  /// No description provided for @evidenceAmountApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount applied'**
+  String get evidenceAmountApplied;
+
+  /// No description provided for @evidenceAmountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'200 kg/ha'**
+  String get evidenceAmountHint;
+
+  /// No description provided for @evidenceNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional notes (optional)'**
+  String get evidenceNotes;
+
+  /// No description provided for @evidenceNotesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Fertilizer was applied...'**
+  String get evidenceNotesHint;
+
+  /// No description provided for @evidenceContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get evidenceContinue;
+
+  /// No description provided for @evidenceLocationOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Location within the plot'**
+  String get evidenceLocationOk;
+
+  /// No description provided for @evidenceLocationOkBody.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS verified · accuracy of {meters} m'**
+  String evidenceLocationOkBody(int meters);
+
+  /// No description provided for @evidenceLocationWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The location does not match this plot'**
+  String get evidenceLocationWrong;
+
+  /// No description provided for @evidenceLocationWrongBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be within 100 m of the plot GPS to submit while online.'**
+  String get evidenceLocationWrongBody;
+
+  /// No description provided for @evidenceRecheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-check location'**
+  String get evidenceRecheck;
+
+  /// No description provided for @evidenceRecheckLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking location…'**
+  String get evidenceRecheckLoading;
+
+  /// No description provided for @evidenceLocationLoadingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting GPS from your photo. Keep the app open a moment.'**
+  String get evidenceLocationLoadingBody;
+
+  /// No description provided for @evidenceLocationRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Location recorded'**
+  String get evidenceLocationRecorded;
+
+  /// No description provided for @evidenceOfflineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your evidence was saved on this phone and will be sent automatically when you reconnect.'**
+  String get evidenceOfflineBanner;
+
+  /// No description provided for @syncConnectedChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get syncConnectedChip;
+
+  /// No description provided for @plotRecordEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Record evidence'**
+  String get plotRecordEvidence;
+
+  /// No description provided for @plotRequestExtension.
+  ///
+  /// In en, this message translates to:
+  /// **'Request milestone extension'**
+  String get plotRequestExtension;
+
+  /// No description provided for @plotMilestonesAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'CYCLE MILESTONES · {amount}'**
+  String plotMilestonesAmount(String amount);
+
+  /// No description provided for @plotEvidenceNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence not yet recorded · {amount}'**
+  String plotEvidenceNotRecorded(String amount);
+
+  /// No description provided for @plotMilestoneUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} (estimated) · {amount}'**
+  String plotMilestoneUpcoming(String date, String amount);
+
+  /// No description provided for @plotMilestoneDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · {amount}'**
+  String plotMilestoneDetail(String date, String amount);
+
+  /// No description provided for @plotStatusUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get plotStatusUpcoming;
+
+  /// No description provided for @plotStatusPendingMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get plotStatusPendingMilestone;
+
+  /// No description provided for @plotStatusSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted'**
+  String get plotStatusSubmitted;
+
+  /// No description provided for @plotApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get plotApproved;
+
+  /// No description provided for @plotNeedsCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs correction'**
+  String get plotNeedsCorrection;
+
+  /// No description provided for @extensionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request an extension'**
+  String get extensionTitle;
+
+  /// No description provided for @extensionCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current deadline: {date}'**
+  String extensionCurrent(String date);
+
+  /// No description provided for @extensionNewDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed new date'**
+  String get extensionNewDate;
+
+  /// No description provided for @extensionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for delay *'**
+  String get extensionReason;
+
+  /// No description provided for @extensionReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Rain prevented a safe fertilizer application'**
+  String get extensionReasonHint;
+
+  /// No description provided for @extensionSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get extensionSend;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
