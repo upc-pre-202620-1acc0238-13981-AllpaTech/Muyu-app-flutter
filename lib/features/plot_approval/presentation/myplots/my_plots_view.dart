@@ -32,13 +32,20 @@ const _totalMilestones = 4;
 TextStyle _urbanist(double size, FontWeight weight, Color color) =>
     TextStyle(fontFamily: MuyuFonts.urbanist, fontSize: size, fontWeight: weight, color: color);
 
-/// Opens the publish flow and confirms when the plot was saved.
-Future<void> openPublishPlot(BuildContext context) async {
-  final published = await Navigator.of(context)
-      .push<bool>(MaterialPageRoute(builder: (_) => const PublishPlotScreen()));
-  if (published == true && context.mounted) {
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.publishSuccess)));
+/// Opens the publish wizard. After success, [onGoHome] switches to Home
+/// (Kotlin `PublishSuccessScreen`) or the new plot details open.
+Future<void> openPublishPlot(BuildContext context, {VoidCallback? onGoHome}) async {
+  final result = await Navigator.of(context)
+      .push<Object?>(MaterialPageRoute(builder: (_) => const PublishPlotScreen()));
+  if (!context.mounted || result == null) return;
+  if (result == publishGoHomeResult) {
+    onGoHome?.call();
+    return;
+  }
+  if (result is FarmerPlot) {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => FarmerPlotDetailScreen(plot: result)),
+    );
   }
 }
 
@@ -742,22 +749,10 @@ class _FarmerPlotCard extends ConsumerWidget {
   final VoidCallback onView;
 
   Future<void> _edit(BuildContext context, WidgetRef ref) async {
-    final updated = await Navigator.push<FarmerPlot>(
+    await Navigator.push<FarmerPlot>(
       context,
-      MaterialPageRoute(builder: (_) => EditFarmerPlotScreen(plot: plot)),
+      MaterialPageRoute(builder: (_) => PublishPlotScreen(existing: plot)),
     );
-    if (updated == null) return;
-    try {
-      await ref.read(farmerPlotsProvider.notifier).updatePlot(updated);
-    } on PlotException {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(es ? 'No se pudo guardar la parcela.' : 'The plot could not be saved.'),
-          ),
-        );
-      }
-    }
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {

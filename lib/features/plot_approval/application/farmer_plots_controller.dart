@@ -21,40 +21,44 @@ class FarmerPlotsController extends AsyncNotifier<List<FarmerPlot>> {
   }
 
   /// Throws [PlotException] when the plot cannot be saved.
-  Future<void> publish(NewFarmerPlot plot) async {
+  Future<FarmerPlot> publish(NewFarmerPlot plot) async {
     final user = ref.read(sessionProvider).user;
     if (user == null) throw const PlotException(PlotFailure.sessionExpired);
 
+    late final FarmerPlot created;
     try {
       final repository = ref.read(farmerPlotRepositoryProvider);
       // Ids are shared by all farmers, so the next one comes from a fresh list.
       final all = await repository.getAll(user.token);
       final nextId = all.fold<int>(0, (max, p) => p.id > max ? p.id : max) + 1;
-      await repository.save(
-        user.token,
-        FarmerPlot(
-          id: nextId,
-          name: plot.name,
-          crop: plot.crop,
-          area: plot.area,
-          harvestDate: plot.harvestDate,
-          place: plot.place,
-          stage: FarmerPlot.stagePublished,
-          progress: 0,
-          status: FarmerPlot.statusAvailable,
-          amount: plot.amount,
-          cycle: plot.cycle,
-          milestones: FarmerPlot.fixedMilestones,
-          ownerEmail: user.email,
-          ownerName: user.displayName,
-          publishedAt: DateTime.now().millisecondsSinceEpoch.toString(),
-        ),
+      created = FarmerPlot(
+        id: nextId,
+        name: plot.name,
+        crop: plot.crop,
+        area: plot.area,
+        harvestDate: plot.harvestDate,
+        place: plot.place,
+        stage: FarmerPlot.stagePublished,
+        progress: 0,
+        status: FarmerPlot.statusAvailable,
+        amount: plot.amount,
+        cycle: plot.cycle,
+        milestones: FarmerPlot.fixedMilestones,
+        ownerEmail: user.email,
+        ownerName: user.displayName,
+        publishedAt: DateTime.now().millisecondsSinceEpoch.toString(),
+        imageUri: plot.imageUri,
+        latitude: plot.latitude,
+        longitude: plot.longitude,
+        rawJson: {if (plot.accuracyMeters != null) 'accuracyMeters': plot.accuracyMeters},
       );
+      await repository.save(user.token, created);
     } on PlotException catch (e) {
       _endSessionIfExpired(e);
       rethrow;
     }
     ref.invalidateSelf();
+    return created;
   }
 
   Future<void> updatePlot(FarmerPlot plot) async {

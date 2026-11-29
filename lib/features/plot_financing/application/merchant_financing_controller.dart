@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../plot_approval/application/farmer_plots_controller.dart';
 import '../../plot_approval/domain/farmer_plot.dart';
 import '../../plot_approval/domain/farmer_plot_repository.dart';
 import '../../plot_approval/infrastructure/repositories/backend_farmer_plot_repository.dart';
@@ -29,10 +30,17 @@ class MerchantFinancingController extends AsyncNotifier<List<FarmerPlot>> {
 
     try {
       await ref.read(farmerPlotRepositoryProvider).save(user.token, updated);
-      state = AsyncData([
-        for (final item in current)
-          if (item.id == updated.id) updated else item,
-      ]);
+      List<FarmerPlot> synced;
+      try {
+        synced = await _load();
+      } on PlotException {
+        synced = [
+          for (final item in current)
+            if (item.id == updated.id) updated else item,
+        ];
+      }
+      state = AsyncData(synced);
+      ref.invalidate(farmerPlotsProvider);
       return FinancingResult(paymentMethod: method);
     } on PlotException catch (error) {
       if (error.failure == PlotFailure.sessionExpired) {
