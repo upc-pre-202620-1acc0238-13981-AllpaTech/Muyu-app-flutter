@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/contact/farmer_contact.dart';
 import '../../../../core/designsystem/components/farmer_avatar.dart';
 import '../../../../core/designsystem/components/green_title_header.dart';
+import '../../../../core/designsystem/components/muyu_controls.dart';
 import '../../../../core/designsystem/components/plot_photo.dart';
 import '../../../../core/theme/muyu_colors.dart';
 import '../../../../core/theme/muyu_theme.dart';
@@ -305,42 +306,17 @@ class _MerchantPlotDetailScreenState extends ConsumerState<MerchantPlotDetailScr
                         ),
                       ],
                       const SizedBox(height: 16),
-                      SizedBox(
-                        height: 55,
-                        child: FilledButton(
-                          onPressed: funded ? _viewEvidence : widget.onFund,
-                          style: FilledButton.styleFrom(
-                            backgroundColor: MuyuColors.action,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                            textStyle: const TextStyle(
-                              fontFamily: MuyuFonts.urbanist,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                          child: Text(funded ? l10n.merchantViewEvidence : l10n.merchantFundPlot),
-                        ),
+                      MuyuActionButton(
+                        label: funded ? l10n.merchantViewEvidence : l10n.merchantFundPlot,
+                        color: MuyuColors.olive,
+                        onTap: funded ? () => _viewEvidence() : widget.onFund,
                       ),
                       if (!funded) ...[
                         const SizedBox(height: 10),
-                        SizedBox(
-                          height: 55,
-                          child: OutlinedButton(
-                            onPressed: () => openMerchantVisitFlow(context, ref, plot.toPlot()),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: MuyuColors.forest,
-                              side: const BorderSide(color: MuyuColors.forest),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              textStyle: const TextStyle(
-                                fontFamily: MuyuFonts.urbanist,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
-                              ),
-                            ),
-                            child: Text(l10n.merchantVisitRequestButton),
-                          ),
+                        MuyuActionButton(
+                          label: l10n.merchantVisitRequestButton,
+                          color: MuyuColors.forest,
+                          onTap: () => openMerchantVisitFlow(context, ref, plot.toPlot()),
                         ),
                       ],
                     ],
