@@ -62,6 +62,22 @@ abstract final class MuyuColors {
 
   static const errorBorder = Color(0xFFE5484D);
   static const errorText = Color(0xFFFFC7C7);
+
+  static const stepActive = Color(0xFF2E8332);
+  static const stepIdle = Color(0xFFD7DDD5);
+  static const coverChip = Color(0xFFE5FFD8);
+  static const coverText = Color(0xFF195D1C);
+  static const addPhoto = Color(0xFFF1FFEE);
+  static const addPhotoText = Color(0xFF205F21);
+  static const locateBg = Color(0xFFEAFAE9);
+  static const softGreen = Color(0xFFB3CDAA);
+  static const planBadgeText = Color(0xFF116C2E);
+  static const publishInfoBg = Color(0xFFFFF6E8);
+  static const publishFundsBg = Color(0xFFE3F0F9);
+  static const publishFundsText = Color(0xFF285C83);
+  static const milestoneCircle = Color(0xFFC8E6C9);
+  static const milestoneCircleText = Color(0xFF2E7D32);
+  static const milestoneBorder = Color(0xFFC8E6C9);
 }
 
 /// Spacing tokens from Figma (Muyu - Spacing).

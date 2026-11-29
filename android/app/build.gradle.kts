@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "pe.edu.upc.allpatech.muyu_app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(flutter.compileSdkVersion, 34)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
