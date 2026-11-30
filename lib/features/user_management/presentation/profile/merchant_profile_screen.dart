@@ -12,6 +12,7 @@ import '../../domain/bank_card.dart';
 import '../../domain/merchant_wallet.dart';
 import '../legal/legal_document_screen.dart';
 import '../password/change_password_screen.dart';
+import '../pin/change_pin_screen.dart';
 import 'add_bank_card_screen.dart';
 import 'edit_digital_wallet_screen.dart';
 import 'editable_profile_avatar.dart';
@@ -176,6 +177,16 @@ class _MerchantProfileScreenState extends ConsumerState<MerchantProfileScreen> {
                   child: Row(
                     children: [
                       Expanded(child: Text(l10n.profileChangePassword, style: _bodyStyle)),
+                      const Icon(Icons.chevron_right, color: Colors.black54, size: 22),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                _ProfileCard(
+                  onTap: () => _open(const ChangePinScreen()),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(l10n.profileChangePin, style: _bodyStyle)),
                       const Icon(Icons.chevron_right, color: Colors.black54, size: 22),
                     ],
                   ),

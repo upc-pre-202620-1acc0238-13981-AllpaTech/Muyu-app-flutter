@@ -4,6 +4,8 @@ import '../../../../core/designsystem/components/auth_components.dart';
 import '../../../../core/theme/muyu_colors.dart';
 import '../../../../core/theme/muyu_theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import 'change_password_screen.dart';
+import '../pin/safety_pin_screen.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key, this.initialEmail});
@@ -13,10 +15,12 @@ class ResetPasswordScreen extends StatefulWidget {
   State<ResetPasswordScreen> createState() => _ResetPasswordScreenState();
 }
 
+enum _ResetStep { email, instructions, complete }
+
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   late final TextEditingController _email = TextEditingController(text: widget.initialEmail);
   bool _invalid = false;
-  bool _complete = false;
+  _ResetStep _step = _ResetStep.email;
 
   @override
   void dispose() {
@@ -28,8 +32,17 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final valid = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(_email.text.trim());
     setState(() {
       _invalid = !valid;
-      if (valid) _complete = true;
+      if (valid) _step = _ResetStep.instructions;
     });
+  }
+
+  String _maskedEmail() {
+    final email = _email.text.trim();
+    if (!email.contains('@')) return email;
+    final name = email.substring(0, email.indexOf('@'));
+    final domain = email.substring(email.indexOf('@'));
+    final shown = name.isEmpty ? '*' : name[0];
+    return '$shown***$domain';
   }
 
   @override
@@ -52,7 +65,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             Expanded(
               child: AuthSheet(
                 child: ListView(
-                  children: _complete
+                  children: _step == _ResetStep.complete
                       ? [
                           const Icon(
                             Icons.mark_email_read_outlined,
@@ -81,6 +94,45 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           AuthPrimaryButton(
                             text: l10n.resetBackLogin,
                             onPressed: () => Navigator.of(context).pop(),
+                          ),
+                        ]
+                      : _step == _ResetStep.instructions
+                      ? [
+                          Text(
+                            l10n.resetSentTitle,
+                            textAlign: TextAlign.center,
+                            style: MuyuTextStyles.headerTitle,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.resetSentBody(_maskedEmail()),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.white, fontSize: 18),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.resetDemoNotice,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.white.withValues(alpha: .75)),
+                          ),
+                          const SizedBox(height: 28),
+                          AuthPrimaryButton(
+                            text: l10n.resetNext,
+                            onPressed: () async {
+                              final navigator = Navigator.of(context);
+                              final pinOk = await navigator.push<bool>(
+                                MaterialPageRoute(builder: (_) => const SafetyPinScreen()),
+                              );
+                              if (pinOk != true || !mounted) return;
+                              final changed = await navigator.push<bool>(
+                                MaterialPageRoute(
+                                  builder: (_) => const ChangePasswordScreen(recovery: true),
+                                ),
+                              );
+                              if (changed == true && mounted) {
+                                setState(() => _step = _ResetStep.complete);
+                              }
+                            },
                           ),
                         ]
                       : [
