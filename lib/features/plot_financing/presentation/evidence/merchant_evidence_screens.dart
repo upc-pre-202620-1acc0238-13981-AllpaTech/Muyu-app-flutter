@@ -735,6 +735,15 @@ class _ConfirmApprovalState extends ConsumerState<MerchantConfirmApprovalScreen>
             approved: approved,
             reason: reason,
           );
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => MerchantMilestoneApprovedScreen(
+            plot: updated,
+            milestoneKey: widget.milestoneKey,
+          ),
+        ),
+      );
       if (mounted) Navigator.pop(context, updated);
     } on PlotException catch (error) {
       if (!mounted) return;
@@ -901,6 +910,17 @@ class _RejectReasonState extends ConsumerState<MerchantRejectionReasonScreen> {
             approved: false,
             reason: reason,
           );
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => MerchantReviewOutcomeScreen(
+            plot: updated,
+            milestoneKey: widget.milestoneKey,
+            reason: reason,
+            correction: _comment.text.trim(),
+          ),
+        ),
+      );
       if (mounted) Navigator.pop(context, updated);
     } on PlotException {
       if (!mounted) return;
@@ -911,6 +931,368 @@ class _RejectReasonState extends ConsumerState<MerchantRejectionReasonScreen> {
     }
   }
 }
+
+/// Kotlin `MerchantMilestoneApprovedScreen`.
+class MerchantMilestoneApprovedScreen extends StatelessWidget {
+  const MerchantMilestoneApprovedScreen({
+    super.key,
+    required this.plot,
+    required this.milestoneKey,
+  });
+
+  final FarmerPlot plot;
+  final String milestoneKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final es = Localizations.localeOf(context).languageCode == 'es';
+    final title = MilestoneState.title(milestoneKey, es: es);
+    final farmer = plot.ownerName.trim().isEmpty ? '—' : plot.ownerName.trim();
+    final first = farmer.split(' ').first;
+    final escrow = _escrowFor(plot, milestoneKey);
+    final totals = _escrowTotals(plot);
+    final when = _longDateTime(DateTime.now());
+    final txn = 'MYU-${plot.id}-$milestoneKey';
+    return _OutcomeScaffold(
+      title: es ? 'Hito aprobado' : 'Milestone approved',
+      onBack: () => Navigator.pop(context),
+      children: [
+        Text(when, style: const TextStyle(fontSize: 14, color: _warningText)),
+        const SizedBox(height: 16),
+        const _CircleMark(color: Color(0xFFD7F5DE), icon: Icons.check, iconColor: MuyuColors.forest),
+        const SizedBox(height: 16),
+        Text(
+          es ? '$title aprobada' : '$title approved',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: MuyuFonts.urbanist,
+            fontWeight: FontWeight.w600,
+            fontSize: 22,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          es ? 'Se liberó ${escrow.release} a $farmer' : '${escrow.release} released to $farmer',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 14, color: _muted),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: MuyuColors.approvedBg,
+              borderRadius: BorderRadius.circular(100),
+            ),
+            child: Text(
+              es ? 'Aprobado' : 'Approved',
+              style: const TextStyle(
+                fontFamily: MuyuFonts.urbanist,
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+                color: MuyuColors.forest,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        _SoftCard(
+          children: [
+            Text(es ? 'Comprobante de muestra' : 'Sample receipt', style: _cardTitle),
+            _SoftRow(es ? 'Parcela' : 'Plot', '${plot.name} · ${es ? 'Financiada' : 'Funded'}'),
+            _SoftRow(es ? 'Transacción' : 'Transaction', txn),
+            _SoftRow(es ? 'Verificado' : 'Verified', when),
+            Text(
+              es ? 'Se notificó a $first.' : '$first was notified.',
+              style: const TextStyle(fontSize: 12, color: _muted),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _SoftCard(
+          children: [
+            Text(es ? 'Estado financiero' : 'Financial status', style: _cardTitle),
+            _SoftRow(es ? 'Hitos aprobados' : 'Approved milestones', '${totals.approved}/${totals.total}'),
+            _SoftRow(es ? 'Total liberado' : 'Total released', totals.released),
+            _SoftRow(es ? 'Saldo en depósito' : 'Escrow balance', totals.remaining),
+            Text(
+              es
+                  ? 'Depósito ${totals.contract} · ${plot.publishedAt}'
+                  : 'Deposit ${totals.contract} · ${plot.publishedAt}',
+              style: const TextStyle(fontSize: 12, color: _muted),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        MuyuActionButton(
+          label: es ? 'Ver parcela' : 'View plot',
+          color: MuyuColors.navBar,
+          onTap: () => Navigator.pop(context),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          onPressed: () => Navigator.pop(context),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+            foregroundColor: Colors.black,
+            side: const BorderSide(color: Colors.black),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          ),
+          child: Text(es ? 'Ver comprobante' : 'View receipt'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Kotlin `MerchantReviewOutcomeScreen`.
+class MerchantReviewOutcomeScreen extends StatelessWidget {
+  const MerchantReviewOutcomeScreen({
+    super.key,
+    required this.plot,
+    required this.milestoneKey,
+    required this.reason,
+    required this.correction,
+  });
+
+  final FarmerPlot plot;
+  final String milestoneKey;
+  final String reason;
+  final String correction;
+
+  @override
+  Widget build(BuildContext context) {
+    final es = Localizations.localeOf(context).languageCode == 'es';
+    final title = MilestoneState.title(milestoneKey, es: es);
+    final first = plot.ownerName.trim().isEmpty
+        ? '—'
+        : plot.ownerName.trim().split(' ').first;
+    final escrow = _escrowFor(plot, milestoneKey);
+    final totals = _escrowTotals(plot);
+    final when = _longDateTime(DateTime.now());
+    return _OutcomeScaffold(
+      title: es ? 'Resultado de la revisión' : 'Review outcome',
+      onBack: () => Navigator.pop(context),
+      children: [
+        Text(when, style: const TextStyle(fontSize: 14, color: _warningText)),
+        const SizedBox(height: 16),
+        const _CircleMark(
+          color: Color(0xFFFDECEC),
+          icon: Icons.close,
+          iconColor: _rejectRed,
+        ),
+        const SizedBox(height: 16),
+        Text(
+          es ? '$title rechazada' : '$title rejected',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: MuyuFonts.urbanist,
+            fontWeight: FontWeight.w600,
+            fontSize: 22,
+            color: Color(0xFF7A2A2A),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          es ? 'Se notificó a $first.' : '$first was notified.',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 14, color: _muted),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: _badgeFill,
+              borderRadius: BorderRadius.circular(100),
+            ),
+            child: Text(
+              es ? 'Corrección solicitada' : 'Correction requested',
+              style: const TextStyle(
+                fontFamily: MuyuFonts.urbanist,
+                fontWeight: FontWeight.w600,
+                fontSize: 12,
+                color: _warningText,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFDECEC),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                es ? 'Motivo enviado a $first' : 'Reason sent to $first',
+                style: const TextStyle(
+                  fontFamily: MuyuFonts.urbanist,
+                  fontWeight: FontWeight.w600,
+                  color: _rejectRed,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(reason, style: const TextStyle(color: Color(0xFF7A2A2A), height: 1.4)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _SoftCard(
+          children: [
+            Text(es ? 'Seguimiento' : 'Follow-up', style: _cardTitle),
+            Text(correction),
+            _SoftRow(es ? 'Cuota retenida' : 'Installment held', escrow.release),
+            Text(
+              es
+                  ? 'Revisaremos de nuevo cuando $first envíe la evidencia.'
+                  : 'We will review again when $first submits evidence.',
+              style: const TextStyle(fontSize: 12, color: _muted),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _SoftCard(
+          children: [
+            Text(es ? 'Estado financiero' : 'Financial status', style: _cardTitle),
+            _SoftRow(es ? 'Hitos aprobados' : 'Approved milestones', '${totals.approved}/${totals.total}'),
+            _SoftRow(es ? 'Total liberado' : 'Total released', totals.released),
+            _SoftRow(es ? 'Saldo en depósito' : 'Escrow balance', totals.remaining),
+          ],
+        ),
+        const SizedBox(height: 20),
+        MuyuActionButton(
+          label: es ? 'Ver hito' : 'View milestone',
+          color: MuyuColors.navBar,
+          onTap: () => Navigator.pop(context),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          onPressed: () => Navigator.pop(context),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(52),
+            foregroundColor: Colors.black,
+            side: const BorderSide(color: Colors.black),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          ),
+          child: Text(es ? 'Volver a la parcela' : 'Back to the plot'),
+        ),
+      ],
+    );
+  }
+}
+
+class _OutcomeScaffold extends StatelessWidget {
+  const _OutcomeScaffold({required this.title, required this.onBack, required this.children});
+
+  final String title;
+  final VoidCallback onBack;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    return Scaffold(
+      backgroundColor: MuyuColors.background,
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              GreenTitleHeader(title: title, onBack: onBack),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(24, 24, 24, merchantScrollBottomInset),
+                  children: children,
+                ),
+              ),
+            ],
+          ),
+          if (!keyboardOpen)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: MerchantBottomBar(
+                selectedTab: MerchantTab.myPlots,
+                onTabSelected: (_) => Navigator.of(context).popUntil((route) => route.isFirst),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CircleMark extends StatelessWidget {
+  const _CircleMark({required this.color, required this.icon, required this.iconColor});
+
+  final Color color;
+  final IconData icon;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 72,
+        height: 72,
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        child: Icon(icon, size: 36, color: iconColor),
+      ),
+    );
+  }
+}
+
+class _SoftCard extends StatelessWidget {
+  const _SoftCard({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE6E1E5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SoftRow extends StatelessWidget {
+  const _SoftRow(this.label, this.value);
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Text(label, style: const TextStyle(color: _muted))),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+      ],
+    );
+  }
+}
+
+const _cardTitle = TextStyle(
+  fontFamily: MuyuFonts.urbanist,
+  fontWeight: FontWeight.w600,
+  fontSize: 16,
+);
 
 class _EvidencePhotoTile extends StatelessWidget {
   const _EvidencePhotoTile({required this.uri, required this.caption, required this.subTitle});
@@ -1127,6 +1509,28 @@ const _sectionTitle = TextStyle(
   letterSpacing: 0.4,
   color: _onSurfaceVariant,
 );
+
+({int approved, int total, String released, String remaining, String contract}) _escrowTotals(
+  FarmerPlot plot,
+) {
+  final total = PlotFinance.parseAmount(plot.amount);
+  final steps = PlotFinance.disbursement(total);
+  var released = 0.0;
+  var approved = 0;
+  for (var i = 0; i < MilestoneState.planKeys.length; i++) {
+    if (plot.milestone(MilestoneState.planKeys[i])?.isApproved == true) {
+      approved++;
+      released += steps[i];
+    }
+  }
+  return (
+    approved: approved,
+    total: MilestoneState.planKeys.length,
+    released: PlotFinance.formatAmount(released),
+    remaining: PlotFinance.formatAmount((total - released).clamp(0, total).toDouble()),
+    contract: PlotFinance.displayAmount(plot.amount),
+  );
+}
 
 ({String release, String balance, String after}) _escrowFor(FarmerPlot plot, String key) {
   final total = PlotFinance.parseAmount(plot.amount);

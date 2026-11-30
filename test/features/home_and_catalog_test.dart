@@ -168,13 +168,18 @@ void main() {
 
   testWidgets('the merchant funds a plot from its details', (tester) async {
     Map<String, dynamic>? saved;
-    await show(tester, const MerchantCatalogScreen(), (request) async {
-      if (request.method == 'PUT') {
-        saved = jsonDecode(request.body) as Map<String, dynamic>;
-        return http.Response('', 204);
-      }
-      return http.Response(plots, 200);
-    });
+    await show(
+      tester,
+      const MerchantCatalogScreen(),
+      (request) async {
+        if (request.method == 'PUT') {
+          saved = jsonDecode(request.body) as Map<String, dynamic>;
+          return http.Response('', 204);
+        }
+        return http.Response(plots, 200);
+      },
+      size: const Size(1000, 2200),
+    );
 
     await tester.tap(find.text('Esperanza'));
     await tester.pumpAndSettle();
@@ -183,13 +188,18 @@ void main() {
     await tester.tap(fund);
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Bank transfer'));
     await tester.pump();
-    await tester.tap(find.byType(CheckboxListTile));
+    await tester.tap(find.textContaining('escrow financing agreement'));
     await tester.pump();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
     final confirm = find.text('Confirm and pay S/ 8 500');
     await tester.ensureVisible(confirm);
     await tester.tap(confirm);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
 
     expect(find.text('Financing confirmed'), findsOneWidget);
@@ -226,7 +236,7 @@ void main() {
     await show(tester, const ReportIncidentScreen(), (_) async => http.Response('[]', 200));
 
     expect(find.text('Issue type'), findsOneWidget);
-    expect(find.text('Send report'), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
     expect(find.text('Call technical support'), findsNothing);
   });
 }
