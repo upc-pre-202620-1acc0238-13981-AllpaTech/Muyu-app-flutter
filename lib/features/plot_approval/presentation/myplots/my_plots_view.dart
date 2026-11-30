@@ -131,9 +131,11 @@ class _MyPlotsViewState extends ConsumerState<MyPlotsView> {
       plot.status == 'available' || plot.status == 'published' || plot.status == 'pending',
   };
 
-  void _open(FarmerPlot plot) =>
-      Navigator.of(context)
-          .push<bool>(MaterialPageRoute(builder: (_) => FarmerPlotDetailScreen(plot: plot)));
+  void _open(FarmerPlot plot) => Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) => FarmerPlotDetailScreen(plot: plot, fromHome: widget.homeStyle),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) =>

@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/designsystem/components/green_title_header.dart';
@@ -24,8 +27,6 @@ class _ReportIncidentScreenState extends ConsumerState<ReportIncidentScreen> {
   final _description = TextEditingController();
   final _descriptionFocus = FocusNode();
   var _type = _IncidentType.technical;
-  bool _sending = false;
-  SupportFailure? _failure;
 
   @override
   void initState() {
@@ -47,37 +48,6 @@ class _ReportIncidentScreenState extends ConsumerState<ReportIncidentScreen> {
     _IncidentType.other => l10n.reportTypeOther,
   };
 
-  Future<void> _send() async {
-    final es = Localizations.localeOf(context).languageCode == 'es';
-    setState(() {
-      _sending = true;
-      _failure = null;
-    });
-    try {
-      final report = await ref
-          .read(supportServiceProvider)
-          .reportIncident(type: _type.name, description: _description.text);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            es
-                ? 'Reporte #${report.id} enviado. El equipo de soporte lo revisará.'
-                : 'Report #${report.id} sent. The support team will review it.',
-          ),
-        ),
-      );
-      Navigator.of(context).pop();
-    } on SupportException catch (error) {
-      if (mounted) {
-        setState(() {
-          _sending = false;
-          _failure = error.failure;
-        });
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -96,38 +66,6 @@ class _ReportIncidentScreenState extends ConsumerState<ReportIncidentScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                 children: [
-                  if (_failure != null) ...[
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: IncidentStyle.offlineBg,
-                        borderRadius: BorderRadius.circular(IncidentStyle.radius),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14),
-                        child: Text(
-                          switch (_failure!) {
-                            SupportFailure.network =>
-                              es
-                                  ? 'Sin conexión. Tu reporte no se envió; inténtalo cuando tengas señal.'
-                                  : 'No connection. Your report was not sent; try again when you have signal.',
-                            SupportFailure.sessionExpired =>
-                              es
-                                  ? 'Tu sesión expiró. Vuelve a iniciar sesión.'
-                                  : 'Your session expired. Sign in again.',
-                            SupportFailure.rejected =>
-                              es
-                                  ? 'El servidor no aceptó el reporte. Revisa la descripción.'
-                                  : 'The server did not accept the report. Check the description.',
-                          },
-                          style: IncidentStyle.body.copyWith(
-                            fontSize: 14,
-                            color: IncidentStyle.offlineBody,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                  ],
                   Text(l10n.reportTypeLabel, style: IncidentStyle.label),
                   const SizedBox(height: 8),
                   _TypeField(
@@ -136,7 +74,7 @@ class _ReportIncidentScreenState extends ConsumerState<ReportIncidentScreen> {
                       for (final type in _IncidentType.values) (type, _typeLabel(l10n, type)),
                     ],
                     onSelected: (value) {
-                      if (!_sending) setState(() => _type = value);
+                      setState(() => _type = value);
                     },
                   ),
                   const SizedBox(height: 18),
@@ -157,7 +95,7 @@ class _ReportIncidentScreenState extends ConsumerState<ReportIncidentScreen> {
                         child: TextField(
                           controller: _description,
                           focusNode: _descriptionFocus,
-                          enabled: !_sending,
+                          enabled: true,
                           maxLength: 2000,
                           maxLines: null,
                           expands: true,
@@ -178,13 +116,150 @@ class _ReportIncidentScreenState extends ConsumerState<ReportIncidentScreen> {
                   ),
                   const SizedBox(height: 16),
                   IncidentButton(
-                    label: _sending ? (es ? 'Enviando…' : 'Sending…') : l10n.reportSend,
+                    label: es ? 'Continuar' : 'Continue',
                     filled: true,
-                    enabled: canSend && !_sending,
-                    onPressed: _send,
+                    enabled: canSend,
+                    onPressed: () {
+                      Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => ReportIncidentPhotoScreen(
+                            type: _type.name,
+                            description: _description.text.trim(),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 24),
                   const _MyReports(),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kotlin `ReportIncidentPhotoScreen`.
+class ReportIncidentPhotoScreen extends ConsumerStatefulWidget {
+  const ReportIncidentPhotoScreen({super.key, required this.type, required this.description});
+
+  final String type;
+  final String description;
+
+  @override
+  ConsumerState<ReportIncidentPhotoScreen> createState() => _ReportIncidentPhotoScreenState();
+}
+
+class _ReportIncidentPhotoScreenState extends ConsumerState<ReportIncidentPhotoScreen> {
+  String? _photoPath;
+  bool _sending = false;
+  SupportFailure? _failure;
+
+  Future<void> _pick() async {
+    final file = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (file != null && mounted) setState(() => _photoPath = file.path);
+  }
+
+  Future<void> _send() async {
+    final es = Localizations.localeOf(context).languageCode == 'es';
+    setState(() {
+      _sending = true;
+      _failure = null;
+    });
+    try {
+      final report = await ref
+          .read(supportServiceProvider)
+          .reportIncident(type: widget.type, description: widget.description);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            es
+                ? 'Reporte #${report.id} enviado. El equipo de soporte lo revisará.'
+                : 'Report #${report.id} sent. The support team will review it.',
+          ),
+        ),
+      );
+      Navigator.of(context).pop();
+      Navigator.of(context).pop();
+    } on SupportException catch (error) {
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _failure = error.failure;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final es = Localizations.localeOf(context).languageCode == 'es';
+    return Theme(
+      data: IncidentStyle.theme(context),
+      child: Scaffold(
+        backgroundColor: MuyuColors.background,
+        body: Column(
+          children: [
+            GreenTitleHeader(
+              title: es ? 'Foto del reporte' : 'Report photo',
+              onBack: () => Navigator.pop(context),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                children: [
+                  Text(
+                    es
+                        ? 'Puedes adjuntar una foto (opcional) y enviar el reporte.'
+                        : 'You can attach a photo (optional) and send the report.',
+                  ),
+                  const SizedBox(height: 16),
+                  GestureDetector(
+                    onTap: _sending ? null : _pick,
+                    child: Container(
+                      height: 180,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: MuyuColors.forest),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: _photoPath == null
+                          ? Center(child: Text(es ? 'Tocar para elegir foto' : 'Tap to choose a photo'))
+                          : Image.file(File(_photoPath!), fit: BoxFit.cover),
+                    ),
+                  ),
+                  if (_failure != null) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      switch (_failure!) {
+                        SupportFailure.network =>
+                          es
+                              ? 'Sin conexión. Tu reporte no se envió; inténtalo cuando tengas señal.'
+                              : 'No connection. Your report was not sent; try again when you have signal.',
+                        SupportFailure.sessionExpired =>
+                          es
+                              ? 'Tu sesión expiró. Vuelve a iniciar sesión.'
+                              : 'Your session expired. Sign in again.',
+                        SupportFailure.rejected =>
+                          es
+                              ? 'El servidor no aceptó el reporte. Revisa la descripción.'
+                              : 'The server did not accept the report. Check the description.',
+                      },
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  IncidentButton(
+                    label: _sending ? (es ? 'Enviando…' : 'Sending…') : l10n.reportSend,
+                    filled: true,
+                    enabled: !_sending,
+                    onPressed: _send,
+                  ),
                 ],
               ),
             ),

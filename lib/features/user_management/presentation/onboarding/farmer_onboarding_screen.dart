@@ -6,8 +6,6 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/muyu_colors.dart';
 import '../../../../core/theme/muyu_theme.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../application/session_controller.dart';
-import '../../domain/user.dart';
 
 class FarmerOnboardingScreen extends ConsumerStatefulWidget {
   const FarmerOnboardingScreen({super.key, this.onFinished});
@@ -34,9 +32,8 @@ class _FarmerOnboardingScreenState extends ConsumerState<FarmerOnboardingScreen>
     setState(() => _finishing = true);
     if (widget.onFinished case final callback?) {
       await callback();
-    } else {
-      await ref.read(sessionProvider.notifier).chooseRole(UserRole.farmer);
-      if (mounted) context.go(AppRoutes.farmerHome);
+    } else if (mounted) {
+      context.go(AppRoutes.role);
     }
   }
 
@@ -48,14 +45,11 @@ class _FarmerOnboardingScreenState extends ConsumerState<FarmerOnboardingScreen>
   }
 
   void _back() {
-    if (_page == 0) {
-      context.go(AppRoutes.role);
-    } else {
-      _pageController.previousPage(
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-      );
-    }
+    if (_page == 0) return;
+    _pageController.previousPage(
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   @override
@@ -109,15 +103,16 @@ class _FarmerOnboardingScreenState extends ConsumerState<FarmerOnboardingScreen>
                       onPageChanged: (value) => setState(() => _page = value),
                       itemBuilder: (context, index) => _OnboardingPage(data: pages[index]),
                     ),
-                    Positioned(
-                      left: 10,
-                      top: 8,
-                      child: IconButton(
-                        tooltip: l10n.onboardingBack,
-                        onPressed: _finishing ? null : _back,
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 21),
+                    if (_page > 0)
+                      Positioned(
+                        left: 10,
+                        top: 8,
+                        child: IconButton(
+                          tooltip: l10n.onboardingBack,
+                          onPressed: _finishing ? null : _back,
+                          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 21),
+                        ),
                       ),
-                    ),
                     Positioned(
                       left: 158,
                       top: 717.39,

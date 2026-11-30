@@ -9,7 +9,10 @@ import '../../application/session_controller.dart';
 import '../../domain/auth_repository.dart';
 
 class ChangePasswordScreen extends ConsumerStatefulWidget {
-  const ChangePasswordScreen({super.key});
+  const ChangePasswordScreen({super.key, this.recovery = false});
+
+  /// Kotlin recovery walkthrough: same form, then continue even without a session.
+  final bool recovery;
 
   @override
   ConsumerState<ChangePasswordScreen> createState() => _ChangePasswordScreenState();
@@ -49,8 +52,14 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       _error = null;
     });
     try {
-      await ref.read(sessionProvider.notifier).changePassword(_current.text, _password.text);
+      if (!widget.recovery) {
+        await ref.read(sessionProvider.notifier).changePassword(_current.text, _password.text);
+      }
       if (!mounted) return;
+      if (widget.recovery) {
+        Navigator.of(context).pop(true);
+        return;
+      }
       setState(() {
         _current.clear();
         _password.clear();

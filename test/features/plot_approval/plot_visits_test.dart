@@ -180,6 +180,8 @@ void main() {
     await tester.tap(find.text('Send request'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Back to plot'));
+    await tester.pumpAndSettle();
 
     expect(saved!['time'], '14:00');
     expect(find.text('Awaiting reply'), findsOneWidget);
@@ -204,7 +206,7 @@ void main() {
     );
 
     expect(find.text('Luis Vega'), findsOneWidget);
-    await tester.tap(find.text('Accept'));
+    await tester.tap(find.text('Accept visit'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pumpAndSettle();
     expect(saved.last['status'], 'confirmed');
@@ -222,6 +224,7 @@ void main() {
     expect(saved.last['status'], 'completed');
     expect(saved.last['outcome'], 'agreement');
     expect(saved.last['agreedPrice'], 'S/ 1.20 per kg');
-    expect(find.text('Agreed price: S/ 1.20 per kg'), findsOneWidget);
+    expect(find.text('Agreed price'), findsOneWidget);
+    expect(find.textContaining('1.20'), findsOneWidget);
   });
 }

@@ -18,7 +18,7 @@ import '../../application/merchant_financing_controller.dart';
 import '../../domain/payment_method.dart';
 import 'receipt_pdf.dart';
 
-enum _FundingStage { summary, payment }
+enum _FundingStage { summary, payment, review, verifying, rejected, unavailable }
 
 class FundPlotScreen extends ConsumerStatefulWidget {
   const FundPlotScreen({super.key, required this.plot});
@@ -35,15 +35,36 @@ class _FundPlotScreenState extends ConsumerState<FundPlotScreen> {
   bool accepted = false;
   bool sending = false;
   bool failed = false;
+  String approvalCode = '';
+  final approvalController = TextEditingController();
+
+  static const _approvalCodeLength = 6;
+
+  bool get _needsYapeCode => method == PaymentMethod.wallet;
+
+  bool get _codeReady => !_needsYapeCode || approvalCode.length == _approvalCodeLength;
+
+  @override
+  void dispose() {
+    approvalController.dispose();
+    super.dispose();
+  }
 
   String get _amountLabel => PlotFinance.displayAmount(widget.plot.amount);
 
   void _goBack() {
-    if (stage == _FundingStage.payment) {
-      setState(() => stage = _FundingStage.summary);
-      return;
+    switch (stage) {
+      case _FundingStage.payment:
+        setState(() => stage = _FundingStage.summary);
+      case _FundingStage.review:
+        setState(() => stage = _FundingStage.payment);
+      case _FundingStage.rejected:
+        setState(() => stage = _FundingStage.payment);
+      case _FundingStage.summary:
+      case _FundingStage.verifying:
+      case _FundingStage.unavailable:
+        Navigator.pop(context);
     }
-    Navigator.pop(context);
   }
 
   Future<void> confirm() async {
@@ -70,8 +91,16 @@ class _FundPlotScreenState extends ConsumerState<FundPlotScreen> {
           ),
         ),
       );
-    } on PlotException {
-      if (mounted) setState(() => failed = true);
+    } on PlotException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        sending = false;
+        stage = switch (error.failure) {
+          PlotFailure.network => _FundingStage.verifying,
+          PlotFailure.rejected => _FundingStage.unavailable,
+          PlotFailure.sessionExpired => _FundingStage.rejected,
+        };
+      });
     } finally {
       if (mounted) setState(() => sending = false);
     }
@@ -80,19 +109,17 @@ class _FundPlotScreenState extends ConsumerState<FundPlotScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final summary = stage == _FundingStage.summary;
-    final canPay = accepted && !sending;
-    final buttonEnabled = summary || canPay;
-    final buttonLabel = sending
-        ? l10n.merchantContinue
-        : summary
-        ? l10n.merchantContinue
-        : accepted
-        ? l10n.merchantConfirmAndPay(_amountLabel)
-        : l10n.merchantAcceptFirst;
-
+    final es = Localizations.localeOf(context).languageCode == 'es';
+    final header = switch (stage) {
+      _FundingStage.review => es ? 'Confirmar financiamiento' : 'Confirm financing',
+      _FundingStage.verifying => es ? 'Pago en verificación' : 'Payment under review',
+      _FundingStage.rejected => es ? 'Pago no confirmado' : 'Payment not confirmed',
+      _FundingStage.unavailable => es ? 'Parcela no disponible' : 'Plot unavailable',
+      _ => l10n.merchantFundTitle,
+    };
+    final canPop = stage == _FundingStage.summary;
     return PopScope(
-      canPop: summary,
+      canPop: canPop,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _goBack();
       },
@@ -100,12 +127,17 @@ class _FundPlotScreenState extends ConsumerState<FundPlotScreen> {
         backgroundColor: MuyuColors.background,
         body: Column(
           children: [
-            GreenTitleHeader(title: l10n.merchantFundTitle, onBack: _goBack),
+            GreenTitleHeader(
+              title: header,
+              onBack: stage == _FundingStage.verifying || stage == _FundingStage.unavailable
+                  ? () => Navigator.pop(context)
+                  : _goBack,
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
                 children: [
-                  if (summary) ...[
+                  if (stage == _FundingStage.summary) ...[
                     _FundBanner(plot: widget.plot, amount: _amountLabel),
                     const SizedBox(height: 12),
                     _ListedAmountRow(label: l10n.merchantListedAmount, chip: l10n.merchantFixedAmount),
@@ -113,7 +145,8 @@ class _FundPlotScreenState extends ConsumerState<FundPlotScreen> {
                     _DisbursementCard(total: PlotFinance.parseAmount(widget.plot.amount)),
                     const SizedBox(height: 12),
                     const _EscrowProtectCard(),
-                  ] else ...[
+                  ],
+                  if (stage == _FundingStage.payment) ...[
                     _PaymentMethodCard(
                       method: method,
                       onMethod: sending ? null : (value) => setState(() => method = value),
@@ -124,6 +157,59 @@ class _FundPlotScreenState extends ConsumerState<FundPlotScreen> {
                       onChanged: sending ? null : (value) => setState(() => accepted = value),
                     ),
                   ],
+                  if (stage == _FundingStage.review) ...[
+                    _ReviewCard(
+                      plotName: widget.plot.name,
+                      amount: _amountLabel,
+                      method: method.label(es),
+                    ),
+                    if (_needsYapeCode) ...[
+                      const SizedBox(height: 12),
+                      _YapeApprovalCard(
+                        controller: approvalController,
+                        onChanged: (value) {
+                          final digits = value.replaceAll(RegExp(r'\D'), '');
+                          final clipped = digits.substring(
+                            0,
+                            digits.length.clamp(0, _approvalCodeLength),
+                          );
+                          if (clipped != value) {
+                            approvalController.value = TextEditingValue(
+                              text: clipped,
+                              selection: TextSelection.collapsed(offset: clipped.length),
+                            );
+                          }
+                          setState(() => approvalCode = clipped);
+                        },
+                      ),
+                    ],
+                  ],
+                  if (stage == _FundingStage.verifying)
+                    _StatusCard(
+                      icon: Icons.hourglass_top,
+                      title: es
+                          ? 'Estamos verificando tu pago'
+                          : 'We are verifying your payment',
+                      body: es
+                          ? 'Sin respuesta del procesador. La parcela no se marcó como financiada. Puedes reintentar o volver al catálogo.'
+                          : 'The processor did not answer. The plot was not marked as funded. Retry or return to the catalog.',
+                    ),
+                  if (stage == _FundingStage.rejected)
+                    _StatusCard(
+                      icon: Icons.error_outline,
+                      title: es ? 'No se confirmó el pago' : 'The payment was not confirmed',
+                      body: es
+                          ? 'Elige otro método o vuelve a intentar. Los fondos no se retuvieron.'
+                          : 'Choose another method or try again. Funds were not held.',
+                    ),
+                  if (stage == _FundingStage.unavailable)
+                    _StatusCard(
+                      icon: Icons.block,
+                      title: es ? 'Esta parcela ya no está disponible' : 'This plot is no longer available',
+                      body: es
+                          ? 'Otro comerciante la financió o dejó de estar publicada.'
+                          : 'Another merchant funded it or it is no longer listed.',
+                    ),
                   if (failed)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
@@ -133,19 +219,187 @@ class _FundPlotScreenState extends ConsumerState<FundPlotScreen> {
                       ),
                     ),
                   const SizedBox(height: 16),
-                  _FundButton(
-                    enabled: buttonEnabled,
-                    loading: sending,
-                    label: buttonLabel,
-                    onTap: summary
-                        ? () => setState(() => stage = _FundingStage.payment)
-                        : confirm,
-                  ),
+                  if (stage == _FundingStage.summary)
+                    _FundButton(
+                      enabled: true,
+                      loading: false,
+                      label: l10n.merchantContinue,
+                      onTap: () => setState(() => stage = _FundingStage.payment),
+                    ),
+                  if (stage == _FundingStage.payment)
+                    _FundButton(
+                      enabled: accepted && !sending,
+                      loading: sending,
+                      label: accepted ? l10n.merchantContinue : l10n.merchantAcceptFirst,
+                      onTap: () {
+                        if (accepted) setState(() => stage = _FundingStage.review);
+                      },
+                    ),
+                  if (stage == _FundingStage.review)
+                    _FundButton(
+                      enabled: !sending && _codeReady,
+                      loading: sending,
+                      label: !_codeReady
+                          ? (es ? 'Ingresa el código de aprobación' : 'Enter the approval code')
+                          : l10n.merchantConfirmAndPay(_amountLabel),
+                      onTap: confirm,
+                    ),
+                  if (stage == _FundingStage.rejected)
+                    _FundButton(
+                      enabled: true,
+                      loading: false,
+                      label: es ? 'Elegir otro método' : 'Choose another method',
+                      onTap: () => setState(() => stage = _FundingStage.payment),
+                    ),
+                  if (stage == _FundingStage.verifying || stage == _FundingStage.unavailable)
+                    _FundButton(
+                      enabled: true,
+                      loading: false,
+                      label: es ? 'Volver al catálogo' : 'Back to catalog',
+                      onTap: () => Navigator.pop(context),
+                    ),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ReviewCard extends StatelessWidget {
+  const _ReviewCard({required this.plotName, required this.amount, required this.method});
+
+  final String plotName;
+  final String amount;
+  final String method;
+
+  @override
+  Widget build(BuildContext context) {
+    final es = Localizations.localeOf(context).languageCode == 'es';
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: MuyuColors.forest),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            es ? 'Revisa antes de pagar' : 'Review before paying',
+            style: const TextStyle(fontFamily: MuyuFonts.urbanist, fontWeight: FontWeight.w700, fontSize: 18),
+          ),
+          const SizedBox(height: 12),
+          _ReceiptRow(label: es ? 'Parcela' : 'Plot', value: plotName),
+          const Divider(height: 16),
+          _ReceiptRow(label: es ? 'Monto' : 'Amount', value: amount, extraBold: true),
+          const Divider(height: 16),
+          _ReceiptRow(label: es ? 'Método' : 'Method', value: method),
+          const SizedBox(height: 12),
+          Text(
+            es
+                ? 'Al confirmar, el monto queda retenido en Escrow de forma simulada. No hay cargo bancario real.'
+                : 'On confirm, the amount is held in simulated Escrow. There is no real bank charge.',
+            style: const TextStyle(fontSize: 13, color: Color(0xFF774308)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _YapeApprovalCard extends StatelessWidget {
+  const _YapeApprovalCard({required this.controller, required this.onChanged});
+
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final es = Localizations.localeOf(context).languageCode == 'es';
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: MuyuColors.forest),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset('assets/images/yape_logo.jpg', width: 40, height: 40, fit: BoxFit.cover),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                es ? 'Código de aprobación Yape' : 'Yape approval code',
+                style: const TextStyle(
+                  fontFamily: MuyuFonts.urbanist,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            es
+                ? 'Ingresa los 6 dígitos que te muestra Yape para confirmar el pago.'
+                : 'Enter the 6 digits Yape shows to confirm the payment.',
+            style: const TextStyle(fontSize: 13, color: Color(0xFF4F5A50)),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: controller,
+            keyboardType: TextInputType.number,
+            maxLength: 6,
+            onChanged: onChanged,
+            decoration: InputDecoration(
+              counterText: '',
+              hintText: es ? '6 dígitos' : '6 digits',
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusCard extends StatelessWidget {
+  const _StatusCard({required this.icon, required this.title, required this.body});
+
+  final IconData icon;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: MuyuColors.forest),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 48, color: MuyuColors.forest),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontFamily: MuyuFonts.urbanist, fontWeight: FontWeight.w700, fontSize: 20),
+          ),
+          const SizedBox(height: 8),
+          Text(body, textAlign: TextAlign.center, style: const TextStyle(height: 1.4)),
+        ],
       ),
     );
   }
@@ -209,7 +463,7 @@ class FundSuccessScreen extends StatelessWidget {
       body: Column(
         children: [
           GreenTitleHeader(
-            title: l10n.merchantFundSuccessTitle,
+            title: l10n.merchantFinancingConfirmed,
             onBack: () => Navigator.pop(context),
           ),
           Expanded(
