@@ -28,7 +28,8 @@ void main() {
 
   test('signed-in users without a role must pick one', () {
     const session = SessionState.signedIn(user);
-    expect(redirectFor(session, AppRoutes.login), AppRoutes.role);
+    expect(redirectFor(session, AppRoutes.login), AppRoutes.loading);
+    expect(redirectFor(session, AppRoutes.loading), isNull);
     expect(redirectFor(session, AppRoutes.role), isNull);
     expect(redirectFor(session, AppRoutes.farmerOnboarding), isNull);
   });

@@ -3,6 +3,7 @@ import '../../features/user_management/domain/user.dart';
 abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
+  static const loading = '/loading';
   static const register = '/register';
   static const role = '/role';
   static const farmerOnboarding = '/farmer/onboarding';

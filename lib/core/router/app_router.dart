@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/plot_approval/presentation/home/farmer_home_screen.dart';
 import '../../features/plot_financing/presentation/catalog/merchant_catalog_screen.dart';
 import '../../features/user_management/application/session_controller.dart';
+import '../../features/user_management/presentation/loading/loading_screen.dart';
 import '../../features/user_management/presentation/login/login_screen.dart';
 import '../../features/user_management/presentation/onboarding/farmer_onboarding_screen.dart';
 import '../../features/user_management/presentation/register/register_screen.dart';
@@ -22,9 +23,16 @@ String? redirectFor(SessionState session, String location) {
     case SessionStatus.signedIn:
       final role = session.role;
       if (role == null) {
-        final choosingFarmer = location == AppRoutes.role || location == AppRoutes.farmerOnboarding;
-        return choosingFarmer ? null : AppRoutes.role;
+        final inWalkthrough =
+            location == AppRoutes.loading ||
+            location == AppRoutes.role ||
+            location == AppRoutes.farmerOnboarding;
+        if (inWalkthrough) return null;
+        // Kotlin: login success → LoadingScreen, then onboarding / role.
+        if (location == AppRoutes.login) return AppRoutes.loading;
+        return AppRoutes.role;
       }
+      if (location == AppRoutes.loading) return null;
       final leavingAuth =
           location == AppRoutes.splash ||
           location == AppRoutes.role ||
@@ -48,6 +56,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) => LoginScreen(initialEmail: state.extra as String?),
+      ),
+      GoRoute(
+        path: AppRoutes.loading,
+        builder: (context, state) => LoadingScreen(
+          onDone: () {
+            final session = ref.read(sessionProvider);
+            final role = session.role;
+            if (role != null) {
+              context.go(AppRoutes.homeFor(role));
+            } else {
+              context.go(AppRoutes.farmerOnboarding);
+            }
+          },
+        ),
       ),
       GoRoute(path: AppRoutes.register, builder: (context, state) => const RegisterScreen()),
       GoRoute(path: AppRoutes.role, builder: (context, state) => const RoleSelectionScreen()),
