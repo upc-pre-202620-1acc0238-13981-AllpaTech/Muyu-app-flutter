@@ -293,10 +293,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Plot 1'), findsWidgets);
-      // The visits card sits above the actions, so scroll down to them.
-      await tester.scrollUntilVisible(find.text('Delete plot'), 200);
+      // Kotlin MyPlotScreen: edit and visit requests, no delete on the detail screen.
+      await tester.scrollUntilVisible(find.text('Edit plot'), 200);
       expect(find.text('Edit plot'), findsOneWidget);
-      expect(find.text('Delete plot'), findsOneWidget);
+      expect(find.text('View visit requests'), findsOneWidget);
+      expect(find.text('Delete plot'), findsNothing);
     });
 
     testWidgets('the publish flow requires the first step before moving on', (tester) async {

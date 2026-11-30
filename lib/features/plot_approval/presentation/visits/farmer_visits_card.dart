@@ -11,8 +11,9 @@ import 'visit_widgets.dart';
 /// Visit requests for one of the farmer's plots, as Kotlin `VisitRequestsScreen`:
 /// accept or decline a request, then record the outcome of a confirmed visit.
 class FarmerVisitsCard extends ConsumerStatefulWidget {
-  const FarmerVisitsCard({super.key, required this.plotId});
+  const FarmerVisitsCard({super.key, required this.plotId, this.embedded = true});
   final int plotId;
+  final bool embedded;
 
   @override
   ConsumerState<FarmerVisitsCard> createState() => _FarmerVisitsCardState();
@@ -44,18 +45,13 @@ class _FarmerVisitsCardState extends ConsumerState<FarmerVisitsCard> {
     final visits = (state.value ?? const <PlotVisit>[])
         .where((visit) => visit.plotId == widget.plotId)
         .toList();
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: MuyuColors.forest),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.embedded) ...[
           Text(es ? 'Solicitudes de visita' : 'Visit requests', style: MuyuTextStyles.bodyBold),
           const SizedBox(height: 8),
+        ],
           if (state.isLoading && !state.hasValue)
             const Center(child: CircularProgressIndicator())
           else if (state.hasError && !state.hasValue)
@@ -74,54 +70,238 @@ class _FarmerVisitsCardState extends ConsumerState<FarmerVisitsCard> {
               ],
             )
           else if (visits.isEmpty)
-            Text(
-              es ? 'Todavía no hay solicitudes de visita.' : 'No visit requests yet.',
-              style: const TextStyle(color: MuyuColors.mutedFooter),
+            _VisitInfoCard(
+              title: es ? 'Aún no hay solicitudes de visita' : 'No visit requests yet',
+              body: es
+                  ? 'Cuando un comerciante solicite visitar esta parcela, aparecerá aquí para que la aceptes.'
+                  : 'When a merchant requests a visit to this plot, it will appear here so you can accept it.',
             )
           else
-            for (final (index, visit) in visits.indexed) ...[
-              if (index > 0) const Divider(height: 24),
-              VisitSummary(visit: visit, counterpart: visit.merchantName),
-              if (visit.isRequested) ...[
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: _busyId == null ? () => _answer(visit, false) : null,
-                        style: OutlinedButton.styleFrom(foregroundColor: MuyuColors.dangerMessage),
-                        child: Text(es ? 'Rechazar' : 'Decline'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: _busyId == null ? () => _answer(visit, true) : null,
-                        child: Text(es ? 'Aceptar' : 'Accept'),
-                      ),
-                    ),
-                  ],
+            for (final visit in visits) ...[
+              _VisitRequestCard(
+                visit: visit,
+                busy: _busyId == visit.id,
+                onAccept: () => _answer(visit, true),
+                onDecline: () => _answer(visit, false),
+                onRecordOutcome: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(builder: (_) => VisitOutcomeScreen(visit: visit)),
                 ),
-              ] else if (visit.isConfirmed && !visit.isCompleted) ...[
-                const SizedBox(height: 10),
-                FilledButton.tonal(
-                  onPressed: () => Navigator.of(
-                    context,
-                  ).push<void>(MaterialPageRoute(builder: (_) => VisitOutcomeScreen(visit: visit))),
-                  child: Text(es ? 'Registrar resultado' : 'Record outcome'),
-                ),
-              ],
+              ),
+              const SizedBox(height: 16),
             ],
           if (_error != null) ...[
             const SizedBox(height: 10),
             Text(_error!, style: const TextStyle(color: MuyuColors.errorBorder)),
           ],
         ],
+    );
+    if (!widget.embedded) return body;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: MuyuColors.forest),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: body,
+    );
+  }
+}
+
+class _VisitInfoCard extends StatelessWidget {
+  const _VisitInfoCard({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: MuyuColors.softGreen),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontFamily: MuyuFonts.urbanist, fontWeight: FontWeight.w600, fontSize: 16, color: MuyuColors.forest)),
+          const SizedBox(height: 8),
+          Text(body, style: const TextStyle(fontFamily: MuyuFonts.urbanist, fontSize: 14, color: Color(0xFF555555))),
+        ],
       ),
     );
   }
 }
 
+class _VisitRequestCard extends StatelessWidget {
+  const _VisitRequestCard({
+    required this.visit,
+    required this.busy,
+    required this.onAccept,
+    required this.onDecline,
+    required this.onRecordOutcome,
+  });
+
+  final PlotVisit visit;
+  final bool busy;
+  final VoidCallback onAccept;
+  final VoidCallback onDecline;
+  final VoidCallback onRecordOutcome;
+
+  String _status(bool es) {
+    if (visit.isCompleted && visit.reachedAgreement) return es ? 'Con acuerdo' : 'Agreement';
+    if (visit.isCompleted) return es ? 'Sin acuerdo' : 'No agreement';
+    if (visit.isConfirmed) return es ? 'Visita confirmada' : 'Visit confirmed';
+    if (visit.isRejected) return es ? 'Rechazada' : 'Declined';
+    return es ? 'En espera de confirmación' : 'Awaiting confirmation';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final es = Localizations.localeOf(context).languageCode == 'es';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: MuyuColors.forest),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _status(es),
+            style: const TextStyle(
+              fontFamily: MuyuFonts.urbanist,
+              fontWeight: FontWeight.w600,
+              fontSize: 17,
+              color: MuyuColors.forest,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _VisitLine(es ? 'Financiador' : 'Funder', visit.merchantName),
+          _VisitLine(es ? 'Fecha' : 'Date', visit.date),
+          _VisitLine(es ? 'Hora' : 'Time', visit.time),
+          _VisitLine(es ? 'Lugar' : 'Place', visit.plotPlace),
+          if (visit.message.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(visit.message, style: const TextStyle(fontFamily: MuyuFonts.urbanist, fontSize: 14)),
+          ],
+          if (visit.isCompleted && visit.reachedAgreement && visit.agreedPrice.isNotEmpty)
+            _VisitLine(
+              es ? 'Precio acordado' : 'Agreed price',
+              visit.agreedPrice.contains('S/') ? visit.agreedPrice : 'S/ ${visit.agreedPrice}',
+            ),
+          const SizedBox(height: 10),
+          if (visit.isRequested)
+            Row(
+              children: [
+                Expanded(
+                  child: _VisitAction(
+                    label: es ? 'Rechazar' : 'Decline',
+                    filled: false,
+                    enabled: !busy,
+                    onTap: onDecline,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _VisitAction(
+                    label: es ? 'Aceptar visita' : 'Accept visit',
+                    filled: true,
+                    enabled: !busy,
+                    onTap: onAccept,
+                  ),
+                ),
+              ],
+            )
+          else if (visit.isConfirmed || visit.isCompleted)
+            _VisitAction(
+              label: visit.isCompleted
+                  ? (es ? 'Ver resultado' : 'View outcome')
+                  : (es ? 'Registrar resultado' : 'Record outcome'),
+              filled: true,
+              enabled: !busy,
+              onTap: onRecordOutcome,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VisitLine extends StatelessWidget {
+  const _VisitLine(this.label, this.value);
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          Text(label, style: const TextStyle(fontFamily: MuyuFonts.urbanist, fontSize: 13, color: Colors.grey)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value.isEmpty ? '—' : value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontFamily: MuyuFonts.urbanist, fontWeight: FontWeight.w600, fontSize: 13),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VisitAction extends StatelessWidget {
+  const _VisitAction({
+    required this.label,
+    required this.filled,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool filled;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: filled ? MuyuColors.forest : Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: MuyuColors.forest),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        child: SizedBox(
+          height: 48,
+          width: double.infinity,
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: MuyuFonts.urbanist,
+                fontWeight: FontWeight.w600,
+                color: filled ? Colors.white : MuyuColors.forest,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 /// The farmer records whether the visit ended in an agreement and at what price,
 /// as Kotlin `VisitOutcomeScreen`.
 class VisitOutcomeScreen extends ConsumerStatefulWidget {
