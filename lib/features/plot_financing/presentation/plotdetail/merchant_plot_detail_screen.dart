@@ -118,17 +118,56 @@ class _MerchantPlotDetailScreenState extends ConsumerState<MerchantPlotDetailScr
                               ),
                             ),
                             const SizedBox(height: 8),
-                            Text(
-                              l10n.merchantFarmerFunder(plot.ownerName, funderName, funderName),
-                              style: const TextStyle(
-                                fontFamily: MuyuFonts.urbanist,
-                                fontSize: 16,
-                                color: Color(0x80000000),
+                            if (funded)
+                              Text(
+                                l10n.merchantFarmerFunder(
+                                  plot.ownerName,
+                                  funderName,
+                                  funderName,
+                                ),
+                                style: const TextStyle(
+                                  fontFamily: MuyuFonts.urbanist,
+                                  fontSize: 16,
+                                  color: Color(0x80000000),
+                                ),
+                              )
+                            else ...[
+                              Text(
+                                l10n.roleFarmerShort,
+                                style: const TextStyle(
+                                  fontFamily: MuyuFonts.urbanist,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                  color: Color(0x80000000),
+                                ),
                               ),
-                            ),
+                              Text(
+                                plot.ownerName,
+                                style: const TextStyle(
+                                  fontFamily: MuyuFonts.urbanist,
+                                  fontSize: 16,
+                                  color: Color(0x80000000),
+                                ),
+                              ),
+                            ],
+                            if (!funded) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                es
+                                    ? 'Los fondos se retienen en escrow hasta que apruebes cada hito.'
+                                    : 'Funds are held in escrow until you approve each milestone.',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontFamily: MuyuFonts.urbanist,
+                                  fontSize: 14,
+                                  color: Color(0x80000000),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
+                      if (funded) ...[
                       const SizedBox(height: 16),
                       _DetailCard(
                         child: Column(
@@ -212,6 +251,7 @@ class _MerchantPlotDetailScreenState extends ConsumerState<MerchantPlotDetailScr
                           ],
                         ),
                       ),
+                      ],
                       const SizedBox(height: 16),
                       _DetailCard(
                         child: Column(
@@ -243,7 +283,7 @@ class _MerchantPlotDetailScreenState extends ConsumerState<MerchantPlotDetailScr
                         ),
                       ),
                       const SizedBox(height: 16),
-                      _FundedFarmerCard(name: plot.ownerName),
+                      if (funded) _FundedFarmerCard(name: plot.ownerName),
                       if (!funded) ...[
                         const SizedBox(height: 16),
                         _LocationCard(

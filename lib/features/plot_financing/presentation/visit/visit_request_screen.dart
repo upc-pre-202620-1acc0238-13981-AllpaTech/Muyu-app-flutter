@@ -112,11 +112,6 @@ class _VisitRequestScreenState extends ConsumerState<VisitRequestScreen> {
     if (picked != null) setState(() => _date = picked);
   }
 
-  void _cycleTime() {
-    final next = (_times.indexOf(_time).clamp(0, _times.length - 1) + 1) % _times.length;
-    setState(() => _time = _times[next]);
-  }
-
   Future<void> _send() async {
     if (_sending || _time.isEmpty) return;
     setState(() {
@@ -241,33 +236,19 @@ class _VisitRequestScreenState extends ConsumerState<VisitRequestScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Material(
-                        color: MuyuColors.skip,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: MuyuColors.action),
-                        ),
-                        child: InkWell(
-                          onTap: _sending ? null : _cycleTime,
-                          borderRadius: BorderRadius.circular(12),
-                          child: SizedBox(
-                            height: 48,
-                            width: double.infinity,
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 12),
-                                child: Text(
-                                  '$_time  ▾',
-                                  style: const TextStyle(
-                                    fontFamily: MuyuFonts.urbanist,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                              ),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final time in _times)
+                            ChoiceChip(
+                              label: Text(time),
+                              selected: _time == time,
+                              onSelected: _sending
+                                  ? null
+                                  : (_) => setState(() => _time = time),
                             ),
-                          ),
-                        ),
+                        ],
                       ),
                       const SizedBox(height: 16),
                       Text(
