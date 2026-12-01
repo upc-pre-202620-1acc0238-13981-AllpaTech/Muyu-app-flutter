@@ -76,7 +76,7 @@ class PublishSuccessScreen extends StatelessWidget {
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 140),
             children: [
               Text(
                 l10n.publishBeforeFunding(published),
@@ -94,7 +94,11 @@ class PublishSuccessScreen extends StatelessWidget {
                   backgroundColor: MuyuColors.approvedBg,
                   child: Text(
                     '✓',
-                    style: TextStyle(color: MuyuColors.planBadgeText, fontSize: 28, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: MuyuColors.planBadgeText,
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -135,7 +139,10 @@ class PublishSuccessScreen extends StatelessWidget {
                       children: [
                         const Text(
                           '✓',
-                          style: TextStyle(color: MuyuColors.planBadgeText, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: MuyuColors.planBadgeText,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(width: 4),
                         Text(
@@ -151,7 +158,11 @@ class PublishSuccessScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      [plot.crop, plot.area, plot.place].where((part) => part.isNotEmpty).join(' · '),
+                      [
+                        plot.crop,
+                        plot.area,
+                        plot.place,
+                      ].where((part) => part.isNotEmpty).join(' · '),
                       style: TextStyle(
                         fontFamily: MuyuFonts.urbanist,
                         fontSize: 13,

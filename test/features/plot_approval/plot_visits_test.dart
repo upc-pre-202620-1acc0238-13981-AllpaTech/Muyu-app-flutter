@@ -188,6 +188,38 @@ void main() {
     expect(find.text('Request a visit'), findsNothing);
   });
 
+  testWidgets('a long visit place wraps without horizontal overflow', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 700);
+    addTearDown(tester.view.reset);
+    final longVisit = PlotVisit.fromJson({
+      ...visitJson('confirmed'),
+      'plotPlace': 'Jirón Alonso de Molina, Parque Primavera, Santiago de Surco, Lima',
+    });
+    final container = (await tester.runAsync(
+      () => containerAs(
+        merchantEmail,
+        'merchant',
+        (_) async => http.Response(jsonEncode([longVisit.toJson()]), 200),
+      ),
+    ))!;
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          locale: AppLanguage.english.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: VisitSentScreen(visit: longVisit, plot: plot),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text(longVisit.plotPlace), findsWidgets);
+  });
+
   testWidgets('the farmer accepts a request and records an agreement', (tester) async {
     final saved = <Map<String, dynamic>>[];
     final container = (await tester.runAsync(

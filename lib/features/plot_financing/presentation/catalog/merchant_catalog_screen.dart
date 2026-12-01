@@ -14,6 +14,7 @@ import '../../../user_management/application/session_controller.dart';
 import '../../../user_management/presentation/profile/merchant_profile_screen.dart';
 import '../../../escrow_custody/presentation/payments/payment_history_view.dart';
 import '../../../climate_monitoring/presentation/merchant_alerts_view.dart';
+import '../../../climate_monitoring/application/merchant_alerts_controller.dart';
 import '../../application/merchant_financing_controller.dart';
 import '../funding/fund_plot_screen.dart';
 import '../funding/merchant_financing_lists.dart';
@@ -34,6 +35,7 @@ class _MerchantCatalogScreenState extends ConsumerState<MerchantCatalogScreen> {
   MerchantTab _tab = MerchantTab.catalog;
   _CatalogFilter _filter = _CatalogFilter.all;
   final _search = TextEditingController();
+  final Set<String> _seenAlertIds = {};
 
   @override
   void dispose() {
@@ -93,6 +95,9 @@ class _MerchantCatalogScreenState extends ConsumerState<MerchantCatalogScreen> {
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(sessionProvider).user;
     final catalog = ref.watch(merchantFinancingProvider);
+    final alertItems = ref.watch(merchantAlertsProvider).value ?? const <MerchantAlertItem>[];
+    final alertIds = alertItems.map((item) => item.id).toSet();
+    final unreadAlerts = alertIds.difference(_seenAlertIds).length;
     final companyName = (user?.displayName.trim().isNotEmpty ?? false)
         ? user!.displayName
         : (user?.email ?? '');
@@ -146,7 +151,11 @@ class _MerchantCatalogScreenState extends ConsumerState<MerchantCatalogScreen> {
               removeBottom: true,
               child: MerchantBottomBar(
                 selectedTab: _tab,
-                onTabSelected: (tab) => setState(() => _tab = tab),
+                unreadAlerts: unreadAlerts,
+                onTabSelected: (tab) => setState(() {
+                  _tab = tab;
+                  if (tab == MerchantTab.alerts) _seenAlertIds.addAll(alertIds);
+                }),
               ),
             ),
           ),
