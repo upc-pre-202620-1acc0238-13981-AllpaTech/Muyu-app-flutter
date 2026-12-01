@@ -34,12 +34,16 @@ abstract final class PlotFinance {
     return DateTime.now().year.toString();
   }
 
-  /// Kotlin `PlotFinance.cycleLabel`: `Nov 2026 to Mar 2027 · 4 milestones`.
-  static String cycleLabel(String harvestDate) {
+  /// Kotlin `PlotFinance.cycleLabel`: `Nov 2026 to Mar 2027 · 4 milestones`,
+  /// or `nov 2026 a mar 2027 · 4 hitos` in Spanish.
+  static String cycleLabel(String harvestDate, {bool es = false}) {
+    final milestones = es ? '4 hitos' : '4 milestones';
     final harvest = _parseDate(harvestDate);
-    if (harvest == null) return '6 months · 4 milestones';
+    if (harvest == null) return es ? '6 meses · $milestones' : '6 months · $milestones';
     final start = DateTime.now();
-    return '${_monthAbbr(start)} ${start.year} to ${_monthAbbr(harvest)} ${harvest.year} · 4 milestones';
+    final to = es ? 'a' : 'to';
+    return '${_monthAbbr(start, es: es)} ${start.year} $to '
+        '${_monthAbbr(harvest, es: es)} ${harvest.year} · $milestones';
   }
 
   static DateTime? _parseDate(String value) {
@@ -47,9 +51,7 @@ abstract final class PlotFinance {
     if (trimmed.isEmpty) return null;
     final iso = DateTime.tryParse(trimmed);
     if (iso != null) return iso;
-    final match = RegExp(
-      r'^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})$',
-    ).firstMatch(trimmed);
+    final match = RegExp(r'^(\d{1,2})\s+([A-Za-z]{3,})\s+(\d{4})$').firstMatch(trimmed);
     if (match == null) return null;
     const months = {
       'jan': 1,
@@ -74,20 +76,35 @@ abstract final class PlotFinance {
     return DateTime(int.parse(match.group(3)!), month, int.parse(match.group(1)!));
   }
 
-  static String _monthAbbr(DateTime date) => const [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ][date.month - 1];
+  static String _monthAbbr(DateTime date, {bool es = false}) => es
+      ? const [
+          'ene',
+          'feb',
+          'mar',
+          'abr',
+          'may',
+          'jun',
+          'jul',
+          'ago',
+          'sep',
+          'oct',
+          'nov',
+          'dic',
+        ][date.month - 1]
+      : const [
+          'Jan',
+          'Feb',
+          'Mar',
+          'Apr',
+          'May',
+          'Jun',
+          'Jul',
+          'Aug',
+          'Sep',
+          'Oct',
+          'Nov',
+          'Dec',
+        ][date.month - 1];
 
   /// Planting, irrigation, fertilization and harvest amounts, in that order.
   static List<double> disbursement(double total) {

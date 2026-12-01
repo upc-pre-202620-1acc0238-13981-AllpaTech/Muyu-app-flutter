@@ -71,9 +71,8 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
   }
 
   Future<void> requestExtension() async {
-    final updated = await Navigator.of(context).push<FarmerPlot>(
-      MaterialPageRoute(builder: (_) => RequestExtensionScreen(plot: plot)),
-    );
+    final updated = await Navigator.of(context)
+        .push<FarmerPlot>(MaterialPageRoute(builder: (_) => RequestExtensionScreen(plot: plot)));
     if (updated != null && mounted) setState(() => plot = updated);
   }
 
@@ -93,7 +92,8 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
       if (updated != null && updated != plot) setState(() => plot = updated);
     });
     final live =
-        ref.watch(farmerPlotsProvider).value?.where((item) => item.id == plot.id).firstOrNull ?? plot;
+        ref.watch(farmerPlotsProvider).value?.where((item) => item.id == plot.id).firstOrNull ??
+        plot;
 
     if (!live.isFunded) {
       final visits = (ref.watch(plotVisitsProvider).value ?? const <PlotVisit>[])
@@ -106,7 +106,7 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
     final shown = ref.read(evidenceQueueProvider.notifier).withQueued(live);
     final l10n = AppLocalizations.of(context);
     return _page(
-      title: es ? 'Parcela ${live.name}' : '${live.name} plot',
+      title: plotTitle(live.name, es: es),
       children: [
         PlotPhoto(source: live.imageUri, description: live.name, height: 180),
         Padding(
@@ -145,9 +145,8 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
               MuyuActionButton(
                 label: es ? 'Ver alerta climática' : 'View weather alert',
                 color: MuyuColors.olive,
-                onTap: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(builder: (_) => WeatherAlertScreen(plot: live)),
-                ),
+                onTap: () => Navigator.of(context)
+                    .push<void>(MaterialPageRoute(builder: (_) => WeatherAlertScreen(plot: live))),
               ),
             ],
           ),
@@ -179,10 +178,7 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
         children: _availableChildren(live, visits: visits, temperature: temperature),
       );
     }
-    return _page(
-      title: es ? 'Mi parcela' : 'My plot',
-      children: _myPlotChildren(live),
-    );
+    return _page(title: es ? 'Mi parcela' : 'My plot', children: _myPlotChildren(live));
   }
 
   /// Kotlin `AvailablePlotScreen`: plot listed from Home, not funded yet.
@@ -195,9 +191,11 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
     final latest = visits.where((visit) => !visit.isRejected).firstOrNull ?? visits.firstOrNull;
     final lastCompleted = visits.where((visit) => visit.isCompleted).firstOrNull;
     final hasOpenVisit = visits.any((visit) => visit.isRequested || visit.isConfirmed);
-    final details = [live.crop, formatPlotArea(live.area), live.place]
-        .where((part) => part.trim().isNotEmpty && part != '—')
-        .join(' · ');
+    final details = [
+      live.crop,
+      formatPlotArea(live.area),
+      live.place,
+    ].where((part) => part.trim().isNotEmpty && part != '—').join(' · ');
 
     return [
       PlotPhoto(source: live.imageUri, description: live.name, height: 239),
@@ -340,9 +338,10 @@ class _FarmerPlotDetailScreenState extends ConsumerState<FarmerPlotDetailScreen>
                         const SizedBox(height: 12),
                         _InfoLine(
                           icon: Icons.eco,
-                          text: [live.crop, formatPlotArea(live.area)]
-                              .where((part) => part.trim().isNotEmpty)
-                              .join(' · '),
+                          text: [
+                            live.crop,
+                            formatPlotArea(live.area),
+                          ].where((part) => part.trim().isNotEmpty).join(' · '),
                         ),
                         const SizedBox(height: 8),
                         _InfoLine(icon: Icons.location_on, text: live.place),
@@ -542,15 +541,11 @@ class _VisitStatusCard extends StatelessWidget {
                   : 'Visit outcome: agreement recorded')
             : (es ? 'Resultado de la visita: sin acuerdo' : 'Visit outcome: no agreement'),
         if (visit.reachedAgreement && visit.agreedPrice.trim().isNotEmpty)
-          es
-              ? 'Precio acordado: S/ ${visit.agreedPrice}'
-              : 'Agreed price: S/ ${visit.agreedPrice}',
+          es ? 'Precio acordado: S/ ${visit.agreedPrice}' : 'Agreed price: S/ ${visit.agreedPrice}',
       ];
     }
     return [
-      es
-          ? 'La última solicitud de visita fue rechazada'
-          : 'The last visit request was declined',
+      es ? 'La última solicitud de visita fue rechazada' : 'The last visit request was declined',
     ];
   }
 
@@ -594,9 +589,7 @@ class _VisitStatusCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            es
-                ? 'Un acuerdo de visita no confirma un depósito ni habilita desembolsos ni hitos.'
-                : 'A visit agreement does not confirm a deposit or enable disbursements or milestones.',
+            es ? 'Un acuerdo de visita no confirma un depósito ni habilita desembolsos ni hitos.' : 'A visit agreement does not confirm a deposit or enable disbursements or milestones.',
             style: _mutedText,
           ),
         ],
@@ -642,6 +635,16 @@ class _InfoLine extends StatelessWidget {
   );
 }
 
+/// "Parcela Esperanza" / "Esperanza plot", without repeating the word when the
+/// farmer already named the plot "Parcela Esperanza".
+@visibleForTesting
+String plotTitle(String name, {required bool es}) {
+  final word = es ? 'parcela' : 'plot';
+  final lower = name.trim().toLowerCase();
+  if (lower.startsWith('$word ') || lower.endsWith(' $word') || lower == word) return name.trim();
+  return es ? 'Parcela ${name.trim()}' : '${name.trim()} plot';
+}
+
 class _FundedHero extends StatelessWidget {
   const _FundedHero({required this.plot});
   final FarmerPlot plot;
@@ -653,13 +656,13 @@ class _FundedHero extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Row(
+        Row(
           children: [
-            PeruFlag(),
-            SizedBox(width: 6),
+            const PeruFlag(),
+            const SizedBox(width: 6),
             Text(
-              'PERU',
-              style: TextStyle(
+              es ? 'PERÚ' : 'PERU',
+              style: const TextStyle(
                 fontFamily: MuyuFonts.urbanist,
                 fontSize: 12,
                 color: Color(0xFF555555),
@@ -669,7 +672,7 @@ class _FundedHero extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          es ? 'Parcela ${plot.name} · $funded' : '${plot.name} plot · $funded',
+          '${plotTitle(plot.name, es: es)} · $funded',
           style: const TextStyle(
             fontFamily: MuyuFonts.urbanist,
             fontWeight: FontWeight.w600,
@@ -683,7 +686,7 @@ class _FundedHero extends StatelessWidget {
           style: const TextStyle(fontSize: 16, color: Color(0x80000000)),
         ),
         Text(
-          '${plot.place} · ${PlotFinance.cycleLabel(plot.harvestDate)}',
+          '${plot.place} · ${PlotFinance.cycleLabel(plot.harvestDate, es: es)}',
           style: const TextStyle(fontSize: 16, color: Color(0x80000000)),
         ),
       ],

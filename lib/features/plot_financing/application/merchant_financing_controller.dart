@@ -8,8 +8,13 @@ import '../../user_management/application/session_controller.dart';
 import '../domain/payment_method.dart';
 
 class MerchantFinancingController extends AsyncNotifier<List<FarmerPlot>> {
+  /// Watching the user reloads the list on sign-in, so a merchant does not
+  /// see the plots (and evidence) as they were in a previous session.
   @override
-  Future<List<FarmerPlot>> build() => _load();
+  Future<List<FarmerPlot>> build() {
+    ref.watch(sessionProvider.select((session) => session.user));
+    return _load();
+  }
 
   Future<void> refresh() async {
     state = const AsyncLoading();
