@@ -116,6 +116,25 @@ void main() {
   });
 
   group('FarmerPlotsController', () {
+    test('reads a backend image alias and keeps it available to the catalog', () {
+      final plot = FarmerPlot.fromJson({
+        ...plotJson(1, farmer),
+        'imageUrl': 'https://cdn.test/plot.jpg',
+      });
+
+      expect(plot.imageUri, 'https://cdn.test/plot.jpg');
+      expect(plot.toPlot().imageUri, 'https://cdn.test/plot.jpg');
+    });
+
+    test('a linked merchant makes a plot funded even with a stale available status', () {
+      final plot = FarmerPlot.fromJson({
+        ...plotJson(1, farmer),
+        'fundedByEmail': 'merchant@muyu.pe',
+      });
+
+      expect(plot.isFunded, isTrue);
+    });
+
     test('lists only the signed-in farmer\'s plots, newest first', () async {
       late http.Request sent;
       final c = await containerWith((request) async {

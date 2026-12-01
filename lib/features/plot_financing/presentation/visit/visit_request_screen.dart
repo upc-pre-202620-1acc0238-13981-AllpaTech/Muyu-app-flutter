@@ -124,7 +124,9 @@ class _VisitRequestScreenState extends ConsumerState<VisitRequestScreen> {
           .request(plot: widget.plot, date: _date, time: _time, message: _message.text);
       if (!mounted) return;
       final backToPlot = await Navigator.of(context).push<bool>(
-        MaterialPageRoute(builder: (_) => VisitSentScreen(visit: visit, plot: widget.plot)),
+        MaterialPageRoute(
+          builder: (_) => VisitSentScreen(visit: visit, plot: widget.plot),
+        ),
       );
       if (mounted) {
         setState(() => _sending = false);
@@ -145,7 +147,10 @@ class _VisitRequestScreenState extends ConsumerState<VisitRequestScreen> {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final plot = widget.plot;
-    final subtitle = [plot.place, plot.ownerName].where((value) => value.trim().isNotEmpty).join(' · ');
+    final subtitle = [
+      plot.place,
+      plot.ownerName,
+    ].where((value) => value.trim().isNotEmpty).join(' · ');
     return Scaffold(
       backgroundColor: MuyuColors.background,
       body: Column(
@@ -219,7 +224,11 @@ class _VisitRequestScreenState extends ConsumerState<VisitRequestScreen> {
                                       ),
                                     ),
                                   ),
-                                  const Icon(Icons.calendar_today, size: 22, color: MuyuColors.forest),
+                                  const Icon(
+                                    Icons.calendar_today,
+                                    size: 22,
+                                    color: MuyuColors.forest,
+                                  ),
                                 ],
                               ),
                             ),
@@ -244,9 +253,7 @@ class _VisitRequestScreenState extends ConsumerState<VisitRequestScreen> {
                             ChoiceChip(
                               label: Text(time),
                               selected: _time == time,
-                              onSelected: _sending
-                                  ? null
-                                  : (_) => setState(() => _time = time),
+                              onSelected: _sending ? null : (_) => setState(() => _time = time),
                             ),
                         ],
                       ),
@@ -336,7 +343,8 @@ class VisitSentScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final latest = (ref.watch(plotVisitsProvider).value ?? const <PlotVisit>[])
+    final latest =
+        (ref.watch(plotVisitsProvider).value ?? const <PlotVisit>[])
             .where((item) => item.id == visit.id)
             .firstOrNull ??
         visit;
@@ -520,19 +528,31 @@ class _SummaryRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
+          SizedBox(
+            width: 76,
             child: Text(
               label,
-              style: const TextStyle(fontFamily: MuyuFonts.urbanist, fontSize: 13, color: Colors.grey),
+              softWrap: false,
+              style: const TextStyle(
+                fontFamily: MuyuFonts.urbanist,
+                fontSize: 13,
+                color: Colors.grey,
+              ),
             ),
           ),
-          Text(
-            value,
-            style: const TextStyle(
-              fontFamily: MuyuFonts.urbanist,
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              softWrap: true,
+              style: const TextStyle(
+                fontFamily: MuyuFonts.urbanist,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
             ),
           ),
         ],

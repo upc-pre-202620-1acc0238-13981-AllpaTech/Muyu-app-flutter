@@ -43,9 +43,8 @@ Future<void> openPublishPlot(BuildContext context, {VoidCallback? onGoHome}) asy
     return;
   }
   if (result is FarmerPlot) {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => FarmerPlotDetailScreen(plot: result)),
-    );
+    await Navigator.of(context)
+        .push<void>(MaterialPageRoute(builder: (_) => FarmerPlotDetailScreen(plot: result)));
   }
 }
 
@@ -117,18 +116,16 @@ class _MyPlotsViewState extends ConsumerState<MyPlotsView> {
 
   bool _passesHomeFilter(FarmerPlot plot) => switch (_homeFilter) {
     _HomeFilter.all => true,
-    _HomeFilter.funded => plot.status.toLowerCase() == 'funded',
+    _HomeFilter.funded => plot.isFundedPlot,
     _HomeFilter.approved => plot.status.toLowerCase() == 'approved',
-    _HomeFilter.pending =>
-      plot.status.toLowerCase() != 'funded' && plot.status.toLowerCase() != 'approved',
+    _HomeFilter.pending => !plot.isFundedPlot,
   };
 
   // Kotlin `matchesFarmerFilter`.
   bool _passesPlotFilter(FarmerPlot plot) => switch (_plotFilter) {
     _PlotFilter.all => true,
-    _PlotFilter.funded => plot.status == 'funded' || plot.status == 'approved',
-    _PlotFilter.available =>
-      plot.status == 'available' || plot.status == 'published' || plot.status == 'pending',
+    _PlotFilter.funded => plot.isFundedPlot,
+    _PlotFilter.available => !plot.isFundedPlot,
   };
 
   void _open(FarmerPlot plot) => Navigator.of(context).push<bool>(
