@@ -60,6 +60,18 @@ Future<ProviderContainer> containerWith(
 }
 
 void main() {
+  test('the merchant plots are reloaded when the signed-in user changes', () async {
+    final container = await containerWith(
+      (request) async => http.Response(jsonEncode([plotJson()]), 200),
+    );
+    expect((await container.read(merchantFinancingProvider.future)).single.id, 8);
+
+    await container.read(sessionProvider.notifier).logout();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(await container.read(merchantFinancingProvider.future), isEmpty);
+  });
+
   Future<Map<String, dynamic>> fundWith(PaymentMethod method) async {
     http.Request? update;
     final container = await containerWith((request) async {
