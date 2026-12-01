@@ -30,10 +30,16 @@ extension MerchantTabUi on MerchantTab {
 
 /// Dark green merchant navigation bar, reusable on every merchant screen.
 class MerchantBottomBar extends StatelessWidget {
-  const MerchantBottomBar({super.key, required this.selectedTab, required this.onTabSelected});
+  const MerchantBottomBar({
+    super.key,
+    required this.selectedTab,
+    required this.onTabSelected,
+    this.unreadAlerts = 0,
+  });
 
   final MerchantTab selectedTab;
   final ValueChanged<MerchantTab> onTabSelected;
+  final int unreadAlerts;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +62,7 @@ class MerchantBottomBar extends StatelessWidget {
                     child: _MerchantNavTab(
                       tab: tab,
                       selected: tab == selectedTab,
+                      badgeCount: tab == MerchantTab.alerts ? unreadAlerts : 0,
                       onTap: () => onTabSelected(tab),
                     ),
                   ),
@@ -69,10 +76,16 @@ class MerchantBottomBar extends StatelessWidget {
 }
 
 class _MerchantNavTab extends StatelessWidget {
-  const _MerchantNavTab({required this.tab, required this.selected, required this.onTap});
+  const _MerchantNavTab({
+    required this.tab,
+    required this.selected,
+    required this.badgeCount,
+    required this.onTap,
+  });
 
   final MerchantTab tab;
   final bool selected;
+  final int badgeCount;
   final VoidCallback onTap;
 
   @override
@@ -99,7 +112,34 @@ class _MerchantNavTab extends StatelessWidget {
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(tab.icon, size: 28, color: Colors.white, semanticLabel: label),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Icon(tab.icon, size: 28, color: Colors.white, semanticLabel: label),
+                    if (badgeCount > 0)
+                      Positioned(
+                        right: -10,
+                        top: -7,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFC63939),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            badgeCount > 9 ? '9+' : '$badgeCount',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
                 const SizedBox(height: 2),
                 Text(
                   label,

@@ -32,7 +32,12 @@ class PlotOfferCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PlotPhoto(source: plot.imageUri, description: plot.name, height: 168),
+            PlotPhoto(
+              source: plot.imageUri,
+              description: plot.name,
+              height: 168,
+              fallbackAsset: _fallbackForCrop(plot.crop),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Column(
@@ -133,4 +138,15 @@ class PlotOfferCard extends StatelessWidget {
       ),
     );
   }
+}
+
+String _fallbackForCrop(String crop) {
+  final value = crop.trim().toLowerCase();
+  if (value.contains('café') || value.contains('cafe') || value.contains('coffee')) {
+    return 'assets/images/home_photo_coffee.png';
+  }
+  if (value.contains('maíz') || value.contains('maiz') || value.contains('corn')) {
+    return 'assets/images/home_photo_corn.png';
+  }
+  return 'assets/images/home_photo_quinoa.png';
 }

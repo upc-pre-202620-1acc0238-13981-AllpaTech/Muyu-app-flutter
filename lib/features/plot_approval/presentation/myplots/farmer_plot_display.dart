@@ -4,7 +4,7 @@ import '../../domain/plot_activity.dart';
 /// Display rules for the farmer's plot lists, from Kotlin `FarmerPlotListSupport.kt`.
 extension FarmerPlotDisplay on FarmerPlot {
   /// Kotlin `isFundedPlot`: a merchant already financed it.
-  bool get isFundedPlot => status == 'funded' || status == 'approved';
+  bool get isFundedPlot => isFunded;
 
   int get approvedMilestoneCount => milestoneStates.where((item) => item.isApproved).length;
 

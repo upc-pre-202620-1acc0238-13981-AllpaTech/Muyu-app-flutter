@@ -47,10 +47,7 @@ class MerchantAlertsView extends ConsumerWidget {
                   ),
                 ]
               : [
-                  for (final item in items) ...[
-                    _AlertCard(item: item),
-                    const SizedBox(height: 15),
-                  ],
+                  for (final item in items) ...[_AlertCard(item: item), const SizedBox(height: 15)],
                 ],
         ),
       ),
@@ -65,10 +62,29 @@ class _AlertCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final es = Localizations.localeOf(context).languageCode == 'es';
     final payment = item.type == MerchantAlertType.payment;
-    final title = payment ? l10n.merchantAlertPayment : l10n.weatherTitle;
-    final subtitle = '${item.plot.name} · ${item.plot.crop}';
-    final body = payment && item.payment != null
+    final visit = item.visit;
+    final visitAccepted = visit?.isConfirmed == true || visit?.isCompleted == true;
+    final title = visit != null
+        ? (visitAccepted
+              ? (es ? 'Visita aceptada' : 'Visit accepted')
+              : (es ? 'Visita rechazada' : 'Visit declined'))
+        : payment
+        ? l10n.merchantAlertPayment
+        : l10n.weatherTitle;
+    final subtitle = visit != null
+        ? '${item.plot.name} · ${visit.date} · ${visit.time}'
+        : '${item.plot.name} · ${item.plot.crop}';
+    final body = visit != null
+        ? (visitAccepted
+              ? (es
+                    ? '${visit.farmerName} aceptó la visita a ${item.plot.name}.'
+                    : '${visit.farmerName} accepted the visit to ${item.plot.name}.')
+              : (es
+                    ? '${visit.farmerName} rechazó la visita a ${item.plot.name}.'
+                    : '${visit.farmerName} declined the visit to ${item.plot.name}.'))
+        : payment && item.payment != null
         ? l10n.merchantAlertPaymentBody(
             item.plot.ownerName,
             _milestoneTitle(l10n, item.payment!.milestoneIndex),
@@ -110,9 +126,15 @@ class _AlertCard extends StatelessWidget {
                     ),
                     alignment: Alignment.center,
                     child: Icon(
-                      payment ? Icons.payments_outlined : Icons.thunderstorm,
+                      visit != null
+                          ? (visitAccepted ? Icons.event_available : Icons.event_busy)
+                          : payment
+                          ? Icons.payments_outlined
+                          : Icons.thunderstorm,
                       size: 18,
-                      color: MuyuColors.forest,
+                      color: visit != null && !visitAccepted
+                          ? MuyuColors.dangerMessage
+                          : MuyuColors.forest,
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -129,6 +151,34 @@ class _AlertCard extends StatelessWidget {
                             color: MuyuColors.onSurface,
                           ),
                         ),
+                        if (visit != null) ...[
+                          const SizedBox(height: 4),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: visitAccepted
+                                    ? MuyuColors.approvedBg
+                                    : const Color(0xFFFFE3E3),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                visitAccepted
+                                    ? (es ? 'Aceptada' : 'Accepted')
+                                    : (es ? 'Rechazada' : 'Declined'),
+                                style: TextStyle(
+                                  fontFamily: MuyuFonts.urbanist,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                  color: visitAccepted
+                                      ? MuyuColors.forest
+                                      : MuyuColors.dangerMessage,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 4),
                         Text(
                           subtitle,

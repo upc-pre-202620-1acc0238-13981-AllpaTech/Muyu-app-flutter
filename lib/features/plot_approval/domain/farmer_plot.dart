@@ -63,7 +63,8 @@ class FarmerPlot {
   /// written by another client.
   final Map<String, dynamic> rawJson;
 
-  bool get isFunded => status == 'funded' || status == 'approved';
+  bool get isFunded =>
+      status == 'funded' || status == 'approved' || (fundedByEmail?.trim().isNotEmpty ?? false);
 
   bool isOwnedBy(String email) => ownerEmail.toLowerCase() == email.toLowerCase();
 
@@ -240,7 +241,7 @@ class FarmerPlot {
     ownerEmail: json['ownerEmail'] as String? ?? '',
     ownerName: json['ownerName'] as String? ?? '',
     publishedAt: json['publishedAt'] as String? ?? '',
-    imageUri: json['imageUri'] as String?,
+    imageUri: _plotImageFromJson(json),
     fundedByEmail: json['fundedByEmail'] as String?,
     latitude: (json['latitude'] as num?)?.toDouble(),
     longitude: (json['longitude'] as num?)?.toDouble(),
@@ -308,6 +309,26 @@ class FarmerPlot {
     latitude: latitude,
     longitude: longitude,
   );
+}
+
+String? _plotImageFromJson(Map<String, dynamic> json) {
+  for (final key in const ['imageUri', 'imageUrl', 'photoUri', 'photoUrl', 'coverImage']) {
+    final value = json[key];
+    if (value is String && value.trim().isNotEmpty) return value.trim();
+  }
+  final images = json['images'];
+  if (images is List) {
+    for (final value in images) {
+      if (value is String && value.trim().isNotEmpty) return value.trim();
+      if (value is Map) {
+        for (final key in const ['url', 'uri', 'imageUrl', 'imageUri']) {
+          final nested = value[key];
+          if (nested is String && nested.trim().isNotEmpty) return nested.trim();
+        }
+      }
+    }
+  }
+  return null;
 }
 
 /// What the farmer fills in on the publish flow.

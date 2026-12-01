@@ -8,6 +8,7 @@ import '../../../../core/storage/user_preferences.dart';
 import '../../../../core/theme/muyu_colors.dart';
 import '../../../../core/theme/muyu_theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../plot_approval/application/farmer_plots_controller.dart';
 import '../../application/session_controller.dart';
 import '../../domain/registration_validator.dart';
 import '../incident/report_incident_screen.dart';
@@ -131,6 +132,15 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(sessionProvider).user;
     final name = (user?.displayName.trim().isNotEmpty ?? false) ? user!.displayName : l10n.appName;
+    final plotState = ref.watch(farmerPlotsProvider);
+    final plots = plotState.value ?? const [];
+    final plotCount = plots.length;
+    final completedMilestones = plots.fold<int>(
+      0,
+      (total, plot) => total + plot.milestoneStates.where((item) => item.isApproved).length,
+    );
+    final activeCrops = plots.where((plot) => plot.isFunded).length;
+    final loadingMetrics = plotState.isLoading && !plotState.hasValue;
 
     return ColoredBox(
       color: MuyuColors.background,
@@ -144,15 +154,24 @@ class _FarmerProfileScreenState extends ConsumerState<FarmerProfileScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: _MetricCard(number: '0', label: l10n.farmerStatPlots),
+                      child: _MetricCard(
+                        number: loadingMetrics ? '…' : '$plotCount',
+                        label: l10n.farmerStatPlots,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _MetricCard(number: '0', label: l10n.farmerStatMilestones),
+                      child: _MetricCard(
+                        number: loadingMetrics ? '…' : '$completedMilestones',
+                        label: l10n.farmerStatMilestones,
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _MetricCard(number: '0', label: l10n.farmerStatCrop),
+                      child: _MetricCard(
+                        number: loadingMetrics ? '…' : '$activeCrops',
+                        label: l10n.farmerStatCrop,
+                      ),
                     ),
                   ],
                 ),
