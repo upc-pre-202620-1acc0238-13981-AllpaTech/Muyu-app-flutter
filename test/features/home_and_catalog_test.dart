@@ -168,18 +168,13 @@ void main() {
 
   testWidgets('the merchant funds a plot from its details', (tester) async {
     Map<String, dynamic>? saved;
-    await show(
-      tester,
-      const MerchantCatalogScreen(),
-      (request) async {
-        if (request.method == 'PUT') {
-          saved = jsonDecode(request.body) as Map<String, dynamic>;
-          return http.Response('', 204);
-        }
-        return http.Response(plots, 200);
-      },
-      size: const Size(1000, 2200),
-    );
+    await show(tester, const MerchantCatalogScreen(), (request) async {
+      if (request.method == 'PUT') {
+        saved = jsonDecode(request.body) as Map<String, dynamic>;
+        return http.Response('', 204);
+      }
+      return http.Response(plots, 200);
+    }, size: const Size(1000, 2200));
 
     await tester.tap(find.text('Esperanza'));
     await tester.pumpAndSettle();
@@ -205,6 +200,56 @@ void main() {
     expect(find.text('Financing confirmed'), findsOneWidget);
     expect(saved!['status'], 'funded');
     expect(saved!['stage'], 'Planting');
+  });
+
+  testWidgets('funding with Yape asks for the 6-digit approval code', (tester) async {
+    Map<String, dynamic>? saved;
+    await show(tester, const MerchantCatalogScreen(), (request) async {
+      if (request.method == 'PUT') {
+        saved = jsonDecode(request.body) as Map<String, dynamic>;
+        return http.Response('', 204);
+      }
+      return http.Response(plots, 200);
+    }, size: const Size(1000, 2200));
+
+    await tester.tap(find.text('Esperanza'));
+    await tester.pumpAndSettle();
+    final fund = find.text('Fund this plot');
+    await tester.ensureVisible(fund);
+    await tester.tap(fund);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Wallet'));
+    await tester.pump();
+    await tester.tap(find.textContaining('escrow financing agreement'));
+    await tester.pump();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Yape approval code'), findsOneWidget);
+    final waiting = find.text('Enter the approval code');
+    expect(waiting, findsOneWidget);
+    await tester.ensureVisible(waiting);
+    await tester.tap(waiting);
+    await tester.pumpAndSettle();
+    expect(saved, isNull);
+
+    await tester.enterText(find.byType(TextField), '12a3');
+    await tester.pump();
+    expect(find.text('Enter the approval code'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '12345678');
+    await tester.pump();
+    expect(find.text('123456'), findsOneWidget);
+    final confirm = find.text('Confirm and pay S/ 8 500');
+    await tester.ensureVisible(confirm);
+    await tester.tap(confirm);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Financing confirmed'), findsOneWidget);
+    expect(saved!['status'], 'funded');
   });
 
   testWidgets('rating without a contract shows no demo data', (tester) async {
